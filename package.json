@@ -9,7 +9,9 @@
     "preview": "astro preview",
     "check": "node scripts/check-i18n.mjs",
     "brand": "node scripts/brand-assets.mjs",
-    "package": "npm run check && astro build && node scripts/package.mjs"
+    "package": "npm run verify && node scripts/package.mjs",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run check && npm run typecheck && npm run build"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
@@ -21,5 +23,9 @@
   "description": "Site vitrine d'Aixtudio-Montage (vidéaste & monteuse à Aix-en-Provence) — Astro, 4 langues",
   "engines": {
     "node": ">=20.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.7",
+    "typescript": "^5.9.3"
   }
 }

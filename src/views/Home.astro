@@ -18,7 +18,6 @@ const P = t.pages.services;
 const icons = ['scissors', 'camera', 'palette', 'layers', 'activity'];
 const services = P.items.map((s, i) => ({
   ...s,
-  ...(s.id === 'reseaux' ? C.services.social : {}),
   icon: icons[i],
   href: href(lang, 'services', undefined, s.id),
 }));

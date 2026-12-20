@@ -1,9 +1,6 @@
 import type { Lang } from './config';
 
 const fr = {
-  metaDescription: "Découvrez le portfolio d’Aixtudio-Montage : films, interviews, clips et projets vidéo réalisés à Aix-en-Provence et en Provence.",
-  slogan: "Des histoires filmées et montées avec exigence.",
-  footerBlurb: "Films, interviews et projets vidéo réalisés avec exigence à Aix-en-Provence et en Provence.",
   home: {
     metaTitle: "Aixtudio-Montage — Vidéaste & monteuse en Provence",
     description: "Découvrez une sélection de films, interviews, clips et projets vidéo réalisés par Stéphanie Vannel en Provence.",
@@ -27,14 +24,6 @@ const fr = {
     followTitle: "Suivre mes projets",
     faqEyebrow: "Questions fréquentes",
     faqTitle: "En savoir plus sur ma façon de travailler",
-  },
-  services: {
-    description: "Découvrez mes services de captation, montage, étalonnage, sound design et motion design en Provence.",
-    lead: "Chaque projet est abordé avec la même exigence : comprendre le sujet, soigner le récit et soigner la finition.",
-    social: {
-      text: ["Je décline les vidéos en formats courts adaptés aux plateformes, avec un rythme et un habillage soignés.", "Reels, TikTok, Shorts et LinkedIn : je prépare les exports et les sous-titres adaptés à chaque diffusion."],
-      points: ["Formats vertical, carré et horizontal", "Sous-titres incrustés", "Exports adaptés aux plateformes"],
-    },
   },
   contact: {
     title: "Contact — Aixtudio-Montage",
@@ -98,9 +87,6 @@ const fr = {
 };
 
 const en = {
-  metaDescription: "Discover Aixtudio-Montage’s portfolio: films, interviews, music videos and creative video projects produced in Aix-en-Provence and across Provence.",
-  slogan: "Stories filmed and edited with care and precision.",
-  footerBlurb: "Films, interviews and video projects crafted with care in Aix-en-Provence and across Provence.",
   home: {
     metaTitle: "Aixtudio-Montage — Videographer & editor in Provence",
     description: "Discover a selection of films, interviews, music videos and creative projects by Stéphanie Vannel in Provence.",
@@ -124,14 +110,6 @@ const en = {
     followTitle: "Follow my projects",
     faqEyebrow: "Frequently asked questions",
     faqTitle: "Learn more about how I work",
-  },
-  services: {
-    description: "Discover my filming, editing, color grading, sound design and motion graphics services in Provence.",
-    lead: "Every project receives the same care: understanding the subject, shaping the story and perfecting the finish.",
-    social: {
-      text: ["I adapt videos into short formats for each platform, with careful pacing and graphics.", "For Reels, TikTok, Shorts and LinkedIn, I prepare suitable exports and subtitles for each destination."],
-      points: ["Vertical, square and horizontal formats", "Burned-in subtitles", "Platform-ready exports"],
-    },
   },
   contact: {
     title: "Contact — Aixtudio-Montage",
@@ -195,9 +173,6 @@ const en = {
 };
 
 const es = {
-  metaDescription: "Descubre el portafolio de Aixtudio-Montage: películas, entrevistas, videoclips y proyectos de vídeo realizados en Aix-en-Provence y en Provenza.",
-  slogan: "Historias filmadas y editadas con exigencia.",
-  footerBlurb: "Películas, entrevistas y proyectos de vídeo realizados con exigencia en Aix-en-Provence y en Provenza.",
   home: {
     metaTitle: "Aixtudio-Montage — Videógrafa y editora en Provenza",
     description: "Descubre una selección de películas, entrevistas, videoclips y proyectos de vídeo de Stéphanie Vannel en Provenza.",
@@ -221,14 +196,6 @@ const es = {
     followTitle: "Seguir mis proyectos",
     faqEyebrow: "Preguntas frecuentes",
     faqTitle: "Más información sobre mi forma de trabajar",
-  },
-  services: {
-    description: "Descubre mis servicios de rodaje, montaje, etalonaje, diseño sonoro y motion graphics en Provenza.",
-    lead: "Cada proyecto se aborda con la misma exigencia: comprender el tema, cuidar el relato y cuidar el acabado.",
-    social: {
-      text: ["Adapto los vídeos a formatos cortos para cada plataforma, con un ritmo y una identidad visual cuidados.", "Para Reels, TikTok, Shorts y LinkedIn, preparo exportaciones y subtítulos adecuados para cada difusión."],
-      points: ["Formatos vertical, cuadrado y horizontal", "Subtítulos incrustados", "Exportaciones adaptadas a cada plataforma"],
-    },
   },
   contact: {
     title: "Contacto — Aixtudio-Montage",
@@ -292,9 +259,6 @@ const es = {
 };
 
 const sw = {
-  metaDescription: "Gundua portafolio ya Aixtudio-Montage: filamu, mahojiano, video za muziki na miradi ya ubunifu iliyofanywa Aix-en-Provence na Provence.",
-  slogan: "Hadithi zinazopigwa na kuhaririwa kwa umakini.",
-  footerBlurb: "Filamu, mahojiano na miradi ya video inayofanywa kwa umakini Aix-en-Provence na Provence.",
   home: {
     metaTitle: "Aixtudio-Montage — Mpiga video na mhariri Provence",
     description: "Gundua chaguo la filamu, mahojiano, video za muziki na miradi ya ubunifu ya Stéphanie Vannel Provence.",
@@ -318,14 +282,6 @@ const sw = {
     followTitle: "Fuatilia miradi yangu",
     faqEyebrow: "Maswali yanayoulizwa mara kwa mara",
     faqTitle: "Jifunze zaidi kuhusu jinsi ninavyofanya kazi",
-  },
-  services: {
-    description: "Gundua huduma zangu za upigaji, uhariri, urekebishaji wa rangi, ubunifu wa sauti na motion graphics Provence.",
-    lead: "Kila mradi hushughulikiwa kwa umakini sawa: kuelewa mada, kuunda hadithi na kukamilisha kwa uangalifu.",
-    social: {
-      text: ["Ninabadilisha video kuwa mifumo mifupi kwa majukwaa, kwa mwendo na muonekano uliofanywa kwa uangalifu.", "Kwa Reels, TikTok, Shorts na LinkedIn, ninatayarisha faili na manukuu yanayofaa kila sehemu ya kuchapisha."],
-      points: ["Mifumo wima, mraba na mlalo", "Manukuu yaliyowekwa ndani", "Faili zinazofaa majukwaa"],
-    },
   },
   contact: {
     title: "Mawasiliano — Aixtudio-Montage",

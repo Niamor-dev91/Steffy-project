@@ -33,13 +33,13 @@ body::before {
 }
 
 /* ---------- Halo sous le pointeur sur les cartes ---------- */
-.card, .pick, .process li { position: relative; }
-:is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li)::before {
+.card, .project-card { position: relative; }
+:is(.card, .project-card)::before {
   content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
   background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--tint-strong), transparent 45%);
   opacity: 0; transition: opacity 0.35s ease;
 }
-:is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li):hover::before { opacity: 1; }
+:is(.card, .project-card):hover::before { opacity: 1; }
 .project-card::before { z-index: 1; }
 
 /* ---------- Boutons : reflet lumineux au survol ---------- */
@@ -94,17 +94,17 @@ body::before {
 @property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 
 /* Liseré lumineux qui tourne autour de la carte survolée */
-:is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li)::after {
+:is(.card, .project-card)::after {
   content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1px; pointer-events: none;
   background: conic-gradient(from var(--angle), transparent 0deg, var(--accent-2) 50deg, var(--gold-bright) 100deg, transparent 160deg 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor; mask-composite: exclude;
   opacity: 0; transition: opacity 0.4s ease;
 }
-:is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li):is(:hover, :focus-within)::after { opacity: 1; }
+:is(.card, .project-card):is(:hover, :focus-within)::after { opacity: 1; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li):is(:hover, :focus-within)::after { animation: spin-border 3.2s linear infinite; }
+  :is(.card, .project-card):is(:hover, :focus-within)::after { animation: spin-border 3.2s linear infinite; }
   @keyframes spin-border { to { --angle: 360deg; } }
 
   /* Image qui se dévoile quand la carte entre à l'écran */
@@ -117,11 +117,11 @@ body::before {
 
 /* Inclinaison 3D qui suit le pointeur (souris uniquement) */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li) {
+  :is(.card, .project-card) {
     transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.4s ease, border-color 0.3s ease, background-color 0.3s ease;
     transform-style: preserve-3d;
   }
-  :is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li):hover {
+  :is(.card, .project-card):hover {
     transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px) !important;
     transition-duration: 0.18s, 0.4s, 0.3s, 0.3s;
     box-shadow: 0 30px 60px -28px rgba(30, 15, 60, 0.45), 0 0 0 1px var(--line-strong);

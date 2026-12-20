@@ -22,7 +22,7 @@ L’adresse prévue est :
 
 <https://niamor-dev91.github.io/Steffy-project/>
 
-Le workflow `.github/workflows/pages.yml` se déclenche sur cette branche ou manuellement avec **Run workflow**. À chaque push, il installe les dépendances, vérifie les traductions, construit le site puis déploie le dossier `dist/` avec l’environnement `github-pages`.
+Le workflow `.github/workflows/pages.yml` se déclenche sur cette branche ou manuellement avec **Run workflow**. À chaque push, il installe les dépendances, vérifie les traductions et les types, construit le site puis déploie le dossier `dist/` avec l’environnement `github-pages`.
 
 Dans GitHub, ouvrir **Settings → Pages** et choisir **GitHub Actions** comme source. Si le site a été précédemment dépublié, il faut le réactiver manuellement dans cette page ; le workflow ne modifie pas ce réglage. Après cette activation, un push sur `vibe/pages-test-88071a` publie automatiquement cette version.
 
@@ -32,10 +32,11 @@ Node.js 20.3 ou plus récent est nécessaire.
 
 ```bash
 npm ci
-npm run check
-npm run build
+npm run verify
 npm run preview
 ```
+
+`npm run verify` enchaîne `npm run check` pour la structure des traductions, `npm run typecheck` pour TypeScript et `npm run build` pour le site statique. Ces trois vérifications sont également exécutées par la CI.
 
 Avec la configuration Pages, l’adresse locale de prévisualisation est <http://localhost:4321/Steffy-project/>. Le build produit actuellement 101 fichiers HTML : 100 pages localisées et la page 404.
 
@@ -50,7 +51,7 @@ Avec la configuration Pages, l’adresse locale de prévisualisation est <http:/
 | E-mail, téléphone, adresse et réseaux sociaux | `src/data/site.ts` |
 | URLs et préfixe GitHub Pages | `src/i18n/config.ts`, `src/lib/url.ts`, `astro.config.mjs` |
 
-Après une modification, lancer `npm run check` puis `npm run build`. Les liens et ressources sont automatiquement préfixés par `/Steffy-project/`.
+Après une modification, lancer `npm run verify`. Les quatre dictionnaires sont importés explicitement : une traduction manquante fait échouer les vérifications au lieu de retomber silencieusement sur le français. Les liens et ressources sont automatiquement préfixés par `/Steffy-project/`.
 
 ## Points d’attention pour GitHub Pages
 

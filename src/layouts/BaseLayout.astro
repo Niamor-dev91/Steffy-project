@@ -11,7 +11,6 @@ import stephanie from '../assets/brand/stephanie.jpg';
 import logo from '../assets/brand/logo-transparent.png';
 import { GOOGLE } from '../data/reviews';
 import { useI18n, href, LOCALE, DEFAULT_LANG, type Lang } from '../i18n';
-import { showcase } from '../i18n/showcase';
 import { withBase } from '../lib/url';
 
 export interface Crumb { name: string; href: string }
@@ -33,9 +32,8 @@ const {
   noindex = false, pageType = 'WebPage', published, bare = false,
 } = Astro.props;
 const { lang, t } = useI18n(Astro);
-const C = showcase(lang);
 const L = LOCALE[lang];
-const metaDescription = description ?? C.metaDescription;
+const metaDescription = description ?? t.meta.description;
 const alternates = (Astro.locals.alternates ?? {}) as Partial<Record<Lang, string>>;
 const absolute = (path: string) => new URL(withBase(path), SITE.url).href;
 const homeUrl = absolute(href(lang, 'home'));
@@ -66,7 +64,7 @@ const graph: Record<string, unknown>[] = [
     '@id': ORG_ID,
     name: SITE.name,
     alternateName: SITE.legalName,
-    description: C.metaDescription,
+    description: t.meta.description,
     url: homeUrl,
     logo: absolute(logoImg.src),
     image: absolute(portrait.src),
@@ -87,7 +85,7 @@ const graph: Record<string, unknown>[] = [
     hasMap: GOOGLE.mapsUrl,
     openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '00:00', closes: '23:59' },
     knowsLanguage: ['fr', 'en', 'es', 'sw'],
-    slogan: C.slogan,
+    slogan: t.meta.slogan,
   },
   {
     '@type': 'Person',
