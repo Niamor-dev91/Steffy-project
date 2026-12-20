@@ -12,6 +12,7 @@ import stephanie from '../assets/brand/stephanie.jpg';
 import logo from '../assets/brand/logo-transparent.png';
 import { GOOGLE } from '../data/reviews';
 import { useI18n, href, LOCALE, DEFAULT_LANG, type Lang } from '../i18n';
+import { withBase } from '../lib/url';
 
 export interface Crumb { name: string; href: string }
 interface Props {
@@ -43,7 +44,7 @@ const withBrand = `${title} | ${SITE.name}`;
 const isHome = Astro.url.pathname === href(lang, 'home');
 const fullTitle = isHome || title.includes(SITE.name) || withBrand.length > 65 ? title : withBrand;
 
-let ogImage = new URL('/og-default.jpg', SITE.url).href;
+let ogImage = new URL(withBase('/og-default.jpg'), SITE.url).href;
 let ogW = 1200, ogH = 630;
 if (image) {
   const og = await getImage({ src: image, width: 1200, format: 'jpeg', quality: 82 });
@@ -157,11 +158,11 @@ const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': grap
     <meta name="geo.position" content={`${SITE.geo.lat};${SITE.geo.lng}`} />
 
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
-    <link rel="icon" href="/favicon.png" type="image/png" sizes="32x32" />
-    <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href={withBase('/favicon.png')} type="image/png" sizes="32x32" />
+    <link rel="icon" href={withBase('/favicon-48.png')} type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="manifest" href={withBase('/site.webmanifest')} />
+    <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
 
     <!-- Open Graph / réseaux sociaux -->
     <meta property="og:type" content={type} />

@@ -1,3 +1,5 @@
+import { withBase } from '../lib/url';
+
 // Langues du site et URLs traduites.
 // Le français est la langue par défaut (URLs sans préfixe, identiques à l'ancien site).
 export const LANGS = ['fr', 'en', 'es', 'sw'] as const;
@@ -44,7 +46,7 @@ export function href(lang: Lang, key: RouteKey, param?: string, hash?: string): 
     case 'city': path = `${CITY_PREFIX[lang]}${param}`; break;
     default: path = SLUGS[key][lang];
   }
-  const url = `${prefix(lang)}/${path}${path ? '/' : ''}`.replace(/\/+/g, '/');
+  const url = withBase(`${prefix(lang)}/${path}${path ? '/' : ''}`.replace(/\/+/g, '/'));
   return hash ? `${url}#${hash}` : url;
 }
 

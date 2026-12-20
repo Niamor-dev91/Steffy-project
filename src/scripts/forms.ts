@@ -1,3 +1,5 @@
+import { withBase } from '../lib/url';
+
 // Gestion unifiée des formulaires.
 // - Si data-endpoint est défini : envoi AJAX (Formspree, Web3Forms, Getform…) puis redirection /merci/.
 // - Sinon : ouverture d'un e-mail pré-rempli vers l'adresse de contact (aucune donnée perdue).
@@ -142,7 +144,7 @@ forms.forEach((form) => {
       const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
-      location.href = form.dataset.thanks || '/merci/';
+      location.href = form.dataset.thanks || withBase('/merci/');
     } catch {
       // Service d'envoi injoignable : on bascule sur la messagerie du visiteur
       openMail();

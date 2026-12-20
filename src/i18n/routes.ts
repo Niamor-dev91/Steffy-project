@@ -3,6 +3,7 @@ import { SLUGS, href, type Lang, type RouteKey, type StaticKey } from './config'
 import { AVAILABLE } from './index';
 import { PROJECTS, CATEGORY_KEYS } from '../data/projects';
 import { CITIES } from '../data/cities';
+import { baseUrl } from '../lib/url';
 
 export type Route = {
   lang: Lang;
@@ -28,7 +29,7 @@ export function getRoutes(): Route[] {
   return AVAILABLE.flatMap((lang) =>
     defs.map((d) => {
       const url = href(lang, d.key, d.param);
-      const slug = url.replace(/^\/|\/$/g, '') || undefined;
+      const slug = url.slice(baseUrl.length).replace(/^\/|\/$/g, '') || undefined;
       return { lang, key: d.key, param: d.param, slug, alternates: alternates(d.key, d.param) };
     }),
   );

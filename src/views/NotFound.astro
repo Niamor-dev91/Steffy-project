@@ -21,7 +21,7 @@ const latest = projectsFor(t)[0];
         <a href={href(lang, 'contact')}>{t.footer.contact}</a> · <a href={href(lang, 'project', latest.slug)}>{P.latest}</a>
       </nav>
       {lang === 'fr' && (
-        <p class="links"><a href="/en/" hreflang="en">English</a> · <a href="/es/" hreflang="es">Español</a> · <a href="/sw/" hreflang="sw">Kiswahili</a></p>
+        <p class="links"><a href={href('en', 'home')} hreflang="en">English</a> · <a href={href('es', 'home')} hreflang="es">Español</a> · <a href={href('sw', 'home')} hreflang="sw">Kiswahili</a></p>
       )}
     </div>
   </section>

@@ -8,6 +8,7 @@ import SocialFollow from '../components/SocialFollow.astro';
 import { SITE } from '../data/site';
 import { OFFER_GROUPS } from '../data/pricing';
 import { useI18n, href, fill, money } from '../i18n';
+import { withBase } from '../lib/url';
 const { lang, t } = useI18n(Astro);
 const P = t.pages.contact;
 // Formules du site, pour pré-remplir le formulaire depuis « Choisir cette offre » (?formule=focus-1)
@@ -67,7 +68,7 @@ const crumbs = [{ name: P.crumb, href: href(lang, 'contact') }];
             <li><Icon name="pin" /><div><span>{P.zone}</span>{P.zoneText}</div></li>
             <li><Icon name="globe" /><div><span>{P.languages}</span>{P.languagesText}</div></li>
           </ul>
-          <a class="btn btn--ghost btn--sm" href="/stephanie-vannel-aixtudio-montage.vcf" download><Icon name="download" /> {P.vcard}</a>
+          <a class="btn btn--ghost btn--sm" href={withBase('/stephanie-vannel-aixtudio-montage.vcf')} download><Icon name="download" /> {P.vcard}</a>
         </div>
         <div class="card">
           <h2 class="aside-title">{P.trustTitle}</h2>

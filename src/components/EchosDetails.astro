@@ -7,6 +7,7 @@ import dalle from '../assets/expo/Dalle-tactile-sous-tapis.jpg';
 import touch from '../assets/expo/Touch-designer-interactivite-Art.jpg';
 import tuto from '../assets/expo/tutoriel-technique-dalle-tactile.jpeg';
 import { useI18n } from '../i18n';
+import { withBase } from '../lib/url';
 const { t } = useI18n(Astro);
 const E = t.echos;
 const imgs = [vue, dalle, touch, tuto];
@@ -21,15 +22,15 @@ const imgs = [vue, dalle, touch, tuto];
     <div class="grid grid-2">
       <figure>
         <video controls preload="none" playsinline width="1280" height="720">
-          <source src="/media/Exposition-demo-video.mp4" type="video/mp4" />
-          <a href="/media/Exposition-demo-video.mp4">{E.video1Dl}</a>
+          <source src={withBase('/media/Exposition-demo-video.mp4')} type="video/mp4" />
+          <a href={withBase('/media/Exposition-demo-video.mp4')}>{E.video1Dl}</a>
         </video>
         <figcaption>{E.video1}</figcaption>
       </figure>
       <figure>
         <video controls preload="none" playsinline width="1280" height="720">
-          <source src="/media/Exposition-art-start-stop.mp4" type="video/mp4" />
-          <a href="/media/Exposition-art-start-stop.mp4">{E.video2Dl}</a>
+          <source src={withBase('/media/Exposition-art-start-stop.mp4')} type="video/mp4" />
+          <a href={withBase('/media/Exposition-art-start-stop.mp4')}>{E.video2Dl}</a>
         </video>
         <figcaption>{E.video2}</figcaption>
       </figure>

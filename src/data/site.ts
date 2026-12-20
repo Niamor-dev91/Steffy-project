@@ -1,6 +1,10 @@
+import { baseUrl } from '../lib/url';
+
 // Informations centrales de l'entreprise — source unique utilisée partout (pages, footer, JSON-LD).
+const url = new URL(baseUrl, import.meta.env.SITE).href.replace(/\/$/, '');
+
 export const SITE = {
-  url: 'https://aixtudio-montage.fr',
+  url,
   name: 'Aixtudio-Montage',
   legalName: 'Aixtudio Montage',
   owner: {
