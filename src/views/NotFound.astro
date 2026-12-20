@@ -2,8 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { projectsFor } from '../data/projects';
 import { useI18n, href } from '../i18n';
+import { showcase } from '../i18n/showcase';
 const { lang, t } = useI18n(Astro);
-const P = t.pages.notFound;
+const P = showcase(lang).notFound;
 const latest = projectsFor(t)[0];
 ---
 <BaseLayout title={P.title} description={P.description} noindex>
@@ -16,12 +17,13 @@ const latest = projectsFor(t)[0];
         <a class="btn" href={href(lang, 'home')}>{P.home}</a>
         <a class="btn btn--ghost" href={href(lang, 'portfolio')}>{P.portfolio}</a>
       </div>
-      <nav aria-label={P.usefulAria} class="links">
-        <a href={href(lang, 'pricing')}>{t.nav.pricing}</a> · <a href={href(lang, 'services')}>{t.nav.services}</a> · <a href={href(lang, 'wedding')}>{P.wedding}</a> ·
-        <a href={href(lang, 'contact')}>{t.footer.contact}</a> · <a href={href(lang, 'project', latest.slug)}>{P.latest}</a>
+      <nav aria-label={P.title} class="links">
+        <a href={href(lang, 'services')}>{P.services}</a> ·
+        <a href={href(lang, 'contact')}>{P.contact}</a> ·
+        <a href={href(lang, 'project', latest.slug)}>{P.latest}</a>
       </nav>
       {lang === 'fr' && (
-        <p class="links"><a href="/en/" hreflang="en">English</a> · <a href="/es/" hreflang="es">Español</a> · <a href="/sw/" hreflang="sw">Kiswahili</a></p>
+        <p class="links"><a href={href('en', 'home')} hreflang="en">English</a> · <a href={href('es', 'home')} hreflang="es">Español</a> · <a href={href('sw', 'home')} hreflang="sw">Kiswahili</a></p>
       )}
     </div>
   </section>

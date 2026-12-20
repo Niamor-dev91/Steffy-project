@@ -21,7 +21,6 @@ export type CategoryKey = (typeof CATEGORY_KEYS)[number];
 
 export type ProjectBase = {
   slug: string;
-  oldPath: string; // ancienne URL WordPress (redirection 301)
   date: string; // ISO
   category: CategoryKey;
   image: ImageMetadata;
@@ -32,20 +31,20 @@ export type Project = ProjectBase & Dict['projects'][keyof Dict['projects']];
 const yt = (id: string) => ({ provider: 'youtube' as const, id });
 
 export const PROJECTS: ProjectBase[] = [
-  { slug: 'echos-exposition-art-numerique', oldPath: '/2026/03/08/971/', date: '2026-03-08', category: 'projets-speciaux', image: echos },
-  { slug: 'construire-une-ecole-en-tanzanie', oldPath: '/2026/02/19/construire-une-ecole-en-tanzanie/', date: '2026-02-19', category: 'institutionnels', image: tanzanie, video: yt('Oz7NJkMg1os') },
-  { slug: 'dfea-couture', oldPath: '/2024/09/30/dfea-couture/', date: '2024-09-30', category: 'institutionnels', image: couture, video: yt('s6hqPZ3J-2Q') },
-  { slug: 'les-valses-de-vienne', oldPath: '/2024/08/31/les-valses-de-vienne/', date: '2024-08-31', category: 'institutionnels', image: valses, video: yt('xAtQ4brn9iM') },
-  { slug: 'le-voisin', oldPath: '/2024/06/29/le-voisin/', date: '2024-06-29', category: 'courts-metrages', image: voisin, video: yt('OUflCGMYuZo') },
-  { slug: 'animation-festival-mcm', oldPath: '/2024/04/30/animation-festical-mcm/', date: '2024-04-30', category: 'institutionnels', image: mcm, video: yt('TVCQSLb7-SU') },
-  { slug: 'nous-sommes-des-heros', oldPath: '/2023/12/29/interview-nous-sommes-des-heros/', date: '2023-12-29', category: 'interviews', image: heros, video: yt('HQmc7Qec3qQ') },
-  { slug: 'les-ombres-de-la-verite', oldPath: '/2023/12/24/les-ombres-de-la-verite/', date: '2023-12-24', category: 'courts-metrages', image: ombres, video: yt('lM7ZA9eXrqk') },
-  { slug: 'dapres-vous-teaser-theatre-improvisation', oldPath: '/2023/06/24/dapres-vous-teaser-theatre-dimprovisation/', date: '2023-06-24', category: 'institutionnels', image: impro, video: yt('adQ0H2MN83s') },
-  { slug: 'poemes-de-l-iran-au-3c', oldPath: '/2023/03/07/poemes-de-liran-au-3c/', date: '2023-03-07', category: 'interviews', image: iran, video: yt('y4-o3MaBG8o') },
-  { slug: 'festival-du-choro', oldPath: '/2023/02/24/festival-du-choro/', date: '2023-02-24', category: 'interviews', image: choro, video: yt('G3qgZtdYn3s') },
-  { slug: 'micro-trottoir-centre-social-jas-nord', oldPath: '/2023/02/15/micro-trottoir-centre-social-jas-nord/', date: '2023-02-15', category: 'interviews', image: jas, video: { provider: 'vimeo', id: '799061636' } },
-  { slug: 'brown-out', oldPath: '/2022/06/24/brown-out/', date: '2022-06-24', category: 'courts-metrages', image: brownout, video: yt('YDNfrMY6nDw') },
-  { slug: 'trafic-des-sentiments', oldPath: '/2022/03/29/trafic-des-sentiments/', date: '2022-03-29', category: 'courts-metrages', image: trafic, video: yt('gPe0ifwrIZw') },
+  { slug: 'echos-exposition-art-numerique', date: '2026-03-08', category: 'projets-speciaux', image: echos },
+  { slug: 'construire-une-ecole-en-tanzanie', date: '2026-02-19', category: 'institutionnels', image: tanzanie, video: yt('Oz7NJkMg1os') },
+  { slug: 'dfea-couture', date: '2024-09-30', category: 'institutionnels', image: couture, video: yt('s6hqPZ3J-2Q') },
+  { slug: 'les-valses-de-vienne', date: '2024-08-31', category: 'institutionnels', image: valses, video: yt('xAtQ4brn9iM') },
+  { slug: 'le-voisin', date: '2024-06-29', category: 'courts-metrages', image: voisin, video: yt('OUflCGMYuZo') },
+  { slug: 'animation-festival-mcm', date: '2024-04-30', category: 'institutionnels', image: mcm, video: yt('TVCQSLb7-SU') },
+  { slug: 'nous-sommes-des-heros', date: '2023-12-29', category: 'interviews', image: heros, video: yt('HQmc7Qec3qQ') },
+  { slug: 'les-ombres-de-la-verite', date: '2023-12-24', category: 'courts-metrages', image: ombres, video: yt('lM7ZA9eXrqk') },
+  { slug: 'dapres-vous-teaser-theatre-improvisation', date: '2023-06-24', category: 'institutionnels', image: impro, video: yt('adQ0H2MN83s') },
+  { slug: 'poemes-de-l-iran-au-3c', date: '2023-03-07', category: 'interviews', image: iran, video: yt('y4-o3MaBG8o') },
+  { slug: 'festival-du-choro', date: '2023-02-24', category: 'interviews', image: choro, video: yt('G3qgZtdYn3s') },
+  { slug: 'micro-trottoir-centre-social-jas-nord', date: '2023-02-15', category: 'interviews', image: jas, video: { provider: 'vimeo', id: '799061636' } },
+  { slug: 'brown-out', date: '2022-06-24', category: 'courts-metrages', image: brownout, video: yt('YDNfrMY6nDw') },
+  { slug: 'trafic-des-sentiments', date: '2022-03-29', category: 'courts-metrages', image: trafic, video: yt('gPe0ifwrIZw') },
 ];
 
 const sorted = [...PROJECTS].sort((a, b) => b.date.localeCompare(a.date));

@@ -1,20 +1,19 @@
-// Apparition des éléments au défilement, en cascade (désactivée si "réduire les animations").
-const els = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+export {};
 
-// Index en cascade parmi les frères révélés (0..3) → délai CSS
+const els = [...document.querySelectorAll<HTMLElement>('[data-reveal]')];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 els.forEach((el) => {
   const sibs = el.parentElement ? [...el.parentElement.children].filter((c) => c.hasAttribute('data-reveal')) : [el];
   el.style.setProperty('--i', String(sibs.indexOf(el) % 4));
 });
 
-// Une fois apparu, on retire l'attribut pour rendre aux éléments leurs propres transitions (survol, etc.)
 const done = (el: HTMLElement) => {
   el.removeAttribute('data-reveal');
   el.style.removeProperty('--i');
 };
 
-if (!('IntersectionObserver' in window) || reduce) {
+if (!('IntersectionObserver' in window) || reduceMotion) {
   els.forEach(done);
 } else {
   const io = new IntersectionObserver(

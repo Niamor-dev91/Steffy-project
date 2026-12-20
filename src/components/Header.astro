@@ -3,18 +3,19 @@ import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import mark from '../assets/brand/mark.png';
 import { useI18n, href, LOCALE, DICTS, type Lang } from '../i18n';
+import { withBase } from '../lib/url';
 
 const { lang, t } = useI18n(Astro);
-const alternates = Astro.locals.alternates ?? ({ [lang]: Astro.url.pathname } as Record<Lang, string>);
+const alternates = Astro.locals.alternates ?? ({ [lang]: withBase(Astro.url.pathname) } as Record<Lang, string>);
 const NAV = [
   { href: href(lang, 'home'), label: t.nav.home },
   { href: href(lang, 'services'), label: t.nav.services },
   { href: href(lang, 'portfolio'), label: t.nav.portfolio },
-  { href: href(lang, 'pricing'), label: t.nav.pricing },
   { href: href(lang, 'about'), label: t.nav.about },
+  { href: href(lang, 'contact'), label: t.footer.contact },
 ];
 const home = href(lang, 'home');
-const path = Astro.url.pathname;
+const path = withBase(Astro.url.pathname);
 const isActive = (h: string) => (h === home ? path === home : path.startsWith(h));
 const langs = Object.keys(alternates) as Lang[];
 // Suggestion de langue : textes rédigés dans la langue proposée
@@ -46,9 +47,6 @@ const suggest = Object.fromEntries(langs.filter((l) => l !== lang).map((l) => [l
             </ul>
           </li>
         )}
-        <li class="nav-mobile-cta">
-          <a class="btn" href={href(lang, 'booking')}><Icon name="calendar" /> {t.nav.book}</a>
-        </li>
       </ul>
     </nav>
 
@@ -71,7 +69,6 @@ const suggest = Object.fromEntries(langs.filter((l) => l !== lang).map((l) => [l
         <Icon name="moon" class="i-moon" />
         <Icon name="sun" class="i-sun" />
       </button>
-      <a class="btn btn--sm header-cta" href={href(lang, 'contact')}>{t.nav.quote}</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
         <span class="sr-only" data-menu-label>{t.nav.menuOpen}</span>
         <Icon name="menu" class="i-open" />

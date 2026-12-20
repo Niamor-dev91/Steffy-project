@@ -1,21 +1,14 @@
 ---
-// Route unique : génère toutes les pages du site dans toutes les langues (voir src/i18n/routes.ts).
 import { getRoutes, type Route } from '../i18n/routes';
 import Home from '../views/Home.astro';
 import Services from '../views/Services.astro';
 import Portfolio from '../views/Portfolio.astro';
 import Category from '../views/Category.astro';
 import Project from '../views/Project.astro';
-import Pricing from '../views/Pricing.astro';
-import Wedding from '../views/Wedding.astro';
 import About from '../views/About.astro';
 import Contact from '../views/Contact.astro';
-import Booking from '../views/Booking.astro';
 import Legal from '../views/Legal.astro';
-import Thanks from '../views/Thanks.astro';
-import City from '../views/City.astro';
 import type { CategoryKey } from '../data/projects';
-import type { CityKey } from '../data/cities';
 
 export function getStaticPaths() {
   return getRoutes().map((r) => ({ params: { slug: r.slug }, props: r }));
@@ -31,12 +24,7 @@ Astro.locals.routeKey = r.key;
 {r.key === 'portfolio' && <Portfolio />}
 {r.key === 'category' && <Category category={r.param as CategoryKey} />}
 {r.key === 'project' && <Project slug={r.param!} />}
-{r.key === 'pricing' && <Pricing />}
-{r.key === 'wedding' && <Wedding />}
 {r.key === 'about' && <About />}
 {r.key === 'contact' && <Contact />}
-{r.key === 'booking' && <Booking />}
 {r.key === 'legal' && <Legal kind="legal" />}
 {r.key === 'privacy' && <Legal kind="privacy" />}
-{r.key === 'thanks' && <Thanks />}
-{r.key === 'city' && <City city={r.param as CityKey} />}
