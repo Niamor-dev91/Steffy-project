@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Icon from '../components/Icon.astro';
-import CtaBand from '../components/CtaBand.astro';
 import SocialFollow from '../components/SocialFollow.astro';
 import stephanie from '../assets/brand/stephanie.jpg';
 import { SITE } from '../data/site';
@@ -26,10 +25,6 @@ const profile = { '@type': 'ProfilePage', '@id': `${new URL(self, SITE.url).href
         <p class="eyebrow">{P.eyebrow}</p>
         <h1>{P.h1}</h1>
         <p class="lead">{P.lead}</p>
-        <div class="btn-row" style="margin-top:28px">
-          <a class="btn" href={href(lang, 'pricing')}>{P.ctaOffers}</a>
-          <a class="btn btn--ghost" href={href(lang, 'booking')}>{P.ctaBook}</a>
-        </div>
       </div>
       <div class="about-portrait">
         <Image src={stephanie} alt={P.portraitAlt} widths={[360, 540, 720]} sizes="(min-width: 900px) 420px, 80vw" loading="eager" fetchpriority="high" />
@@ -97,7 +92,6 @@ const profile = { '@type': 'ProfilePage', '@id': `${new URL(self, SITE.url).href
     </div>
   </section>
 
-  <CtaBand title={P.ctaTitle} />
 </BaseLayout>
 
 <style>
