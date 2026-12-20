@@ -1,0 +1,74 @@
+---
+// Avis Google réels + liens vers la fiche. Pas de balisage AggregateRating :
+// Google n'affiche pas d'étoiles pour les avis « auto-publiés » d'une entreprise sur son propre site.
+import Icon from './Icon.astro';
+import { GOOGLE, REVIEWS } from '../data/reviews';
+import { useI18n, fill, decimal } from '../i18n';
+const { lang, t } = useI18n(Astro);
+const score = decimal(GOOGLE.rating, lang);
+interface Props { heading?: boolean }
+const { heading = true } = Astro.props;
+const leaveUrl = GOOGLE.reviewUrl || GOOGLE.mapsUrl;
+const stars = (n: number) => '★★★★★'.slice(0, n);
+---
+<div class="reviews">
+  {heading && (
+    <div class="rv-head">
+      <div>
+        <p class="eyebrow">{t.reviews.eyebrow}</p>
+        <h2>{t.reviews.title}</h2>
+      </div>
+      <a class="rv-score" href={GOOGLE.mapsUrl} target="_blank" rel="noopener">
+        <span class="g-logo" aria-hidden="true">G</span>
+        <span class="rv-num">{score}</span>
+        <span class="rv-meta"><span class="stars" aria-hidden="true">{stars(GOOGLE.rating)}</span><span>{fill(t.reviews.count, { count: GOOGLE.count })}</span></span>
+        <span class="sr-only">/ 5 — {t.common.newTab}</span>
+      </a>
+    </div>
+  )}
+  <ul class="rv-list">
+    {REVIEWS.map((r, i) => (
+      <li data-reveal>
+        <figure>
+          <p class="stars" aria-label={fill(t.reviews.starsAria, { n: r.rating })}>{stars(r.rating)}</p>
+          <blockquote lang="fr"><p>« {r.text} »</p></blockquote>
+          {t.reviews.original && <p class="rv-orig">{t.reviews.original}</p>}
+          <figcaption>
+            <span class="avatar" aria-hidden="true">{r.author[0]}</span>
+            <span><strong>{r.author}</strong><small>{fill(t.reviews.source, { date: t.reviews.dates[i] ?? r.date })}</small></span>
+          </figcaption>
+        </figure>
+      </li>
+    ))}
+  </ul>
+  <p class="rv-links">
+    <a class="link-arrow" href={GOOGLE.mapsUrl} target="_blank" rel="noopener">{t.reviews.seeListing} <Icon name="external" size={16} /><span class="sr-only"> {t.common.newTab}</span></a>
+    <a class="link-arrow" href={leaveUrl} target="_blank" rel="noopener">{t.reviews.leave} <Icon name="external" size={16} /><span class="sr-only"> {t.common.newTab}</span></a>
+  </p>
+</div>
+
+<style>
+  .rv-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 32px; }
+  .rv-score {
+    display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-radius: 16px; text-decoration: none; color: var(--text);
+    background: var(--surface); border: 1px solid var(--line-strong); transition: border-color 0.2s, transform 0.2s;
+  }
+  .rv-score:hover { border-color: var(--accent); color: var(--text); transform: translateY(-2px); }
+  .g-logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #4285f4; font-weight: 800; font-size: 1.1rem; border: 1px solid var(--line); }
+  .rv-num { font-family: var(--font-serif); font-size: 2.2rem; line-height: 1; }
+  .rv-meta { display: grid; font-size: 0.82rem; color: var(--muted); }
+  .stars { color: #f5b301; letter-spacing: 2px; font-size: 1rem; }
+  .rv-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 20px;  }
+  .rv-list > * { flex: 1 1 380px; min-width: 0; }
+  .rv-list li { padding: 28px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--line); position: relative; }
+  .rv-list li::after { content: '“'; position: absolute; top: 4px; right: 22px; font-family: var(--font-serif); font-size: 5rem; line-height: 1; color: var(--tint-strong); }
+  figure { margin: 0; display: grid; gap: 14px; height: 100%; }
+  blockquote { margin: 0; }
+  blockquote p { font-size: 1.02rem; line-height: 1.65; }
+  figcaption { display: flex; align-items: center; gap: 12px; margin-top: auto; }
+  .avatar { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--btn-bg); color: var(--btn-fg); font-weight: 700; }
+  figcaption span:last-child { display: grid; line-height: 1.3; }
+  figcaption small { color: var(--faint); }
+  .rv-orig { font-size: 0.78rem; color: var(--faint); font-style: italic; margin-top: -6px; }
+  .rv-links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 24px; font-size: 0.92rem; }
+</style>

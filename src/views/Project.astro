@@ -1,0 +1,165 @@
+---
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Icon from '../components/Icon.astro';
+import EchosDetails from '../components/EchosDetails.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { projectsFor } from '../data/projects';
+import { SITE } from '../data/site';
+import { truncate } from '../lib/text';
+import { useI18n, href, fill, longDate, LOCALE } from '../i18n';
+
+interface Props { slug: string }
+const { lang, t } = useI18n(Astro);
+const P = t.pages.project;
+const all = projectsFor(t);
+const idx = all.findIndex((x) => x.slug === Astro.props.slug);
+const p = all[idx];
+const cat = t.categories[p.category];
+const self = href(lang, 'project', p.slug);
+const url = new URL(self, SITE.url).href;
+const dateLong = longDate(p.date, lang);
+const prev = all[idx + 1];
+const next = all[idx - 1];
+const related = [
+  ...all.filter((x) => x.slug !== p.slug && x.category === p.category),
+  ...all.filter((x) => x.slug !== p.slug && x.category !== p.category),
+].slice(0, 3);
+const crumbs = [
+  { name: t.pages.portfolio.crumb, href: href(lang, 'portfolio') },
+  { name: cat.label, href: href(lang, 'category', p.category) },
+  { name: p.title, href: self },
+];
+const contact = href(lang, 'contact');
+
+const thumb = await getImage({ src: p.image, width: 1200, format: 'jpeg', quality: 82 });
+const thumbUrl = new URL(thumb.src, SITE.url).href;
+const schema: Record<string, unknown>[] = [
+  {
+    '@type': 'CreativeWork',
+    '@id': `${url}#work`,
+    name: p.title,
+    headline: p.seoTitle,
+    description: p.description,
+    url,
+    image: thumbUrl,
+    dateCreated: p.date,
+    datePublished: p.date,
+    inLanguage: LOCALE[lang].intl,
+    genre: cat.singular,
+    creator: { '@id': `${SITE.url}/#stephanie` },
+    publisher: { '@id': `${SITE.url}/#business` },
+    ...(p.client ? { sourceOrganization: { '@type': 'Organization', name: p.client } } : {}),
+    ...(p.video ? { video: { '@id': `${url}#video` } } : {}),
+  },
+];
+if (p.video) {
+  const isYt = p.video.provider === 'youtube';
+  schema.push({
+    '@type': 'VideoObject',
+    '@id': `${url}#video`,
+    name: p.title,
+    description: p.description,
+    thumbnailUrl: isYt ? [thumbUrl, `https://i.ytimg.com/vi/${p.video.id}/hqdefault.jpg`] : [thumbUrl],
+    uploadDate: `${p.date}T12:00:00+01:00`,
+    embedUrl: isYt ? `https://www.youtube-nocookie.com/embed/${p.video.id}` : `https://player.vimeo.com/video/${p.video.id}`,
+    url: isYt ? `https://www.youtube.com/watch?v=${p.video.id}` : `https://vimeo.com/${p.video.id}`,
+    creator: { '@id': `${SITE.url}/#stephanie` },
+  });
+}
+---
+<BaseLayout
+  title={p.seoTitle}
+  description={truncate(p.description)}
+  image={p.image}
+  imageAlt={p.imageAlt}
+  type={p.video ? 'video.other' : 'article'}
+  breadcrumbs={crumbs}
+  published={p.date}
+  schema={schema}
+>
+  <article>
+    <header class="page-hero project-hero">
+      <div class="container">
+        <Breadcrumbs items={crumbs} />
+        <p class="eyebrow"><a href={href(lang, 'category', p.category)}>{cat.singular}</a></p>
+        <h1>{p.title}</h1>
+        <dl class="facts">
+          <div><dt>{P.date}</dt><dd><time datetime={p.date}>{dateLong}</time></dd></div>
+          {p.client && <div><dt>{P.client}</dt><dd>{p.client}</dd></div>}
+          <div><dt>{P.category}</dt><dd>{cat.singular}</dd></div>
+        </dl>
+      </div>
+    </header>
+
+    <div class="container media">
+      {p.video ? (
+        <VideoEmbed provider={p.video.provider} id={p.video.id} title={p.title} poster={p.image} eager />
+      ) : (
+        <div class="poster">
+          <Image src={p.image} alt={p.imageAlt} widths={[640, 1000, 1400]} sizes="(min-width: 1200px) 1140px, 100vw" loading="eager" fetchpriority="high" />
+        </div>
+      )}
+    </div>
+
+    <div class="container body-grid section">
+      <div class="prose">
+        <h2>{P.synopsis}</h2>
+        {p.synopsis.map((x) => <p>{x}</p>)}
+        {p.context && <p><em>{p.context}</em></p>}
+      </div>
+      <aside class="roles card" aria-labelledby="roles-title">
+        <h2 id="roles-title">{P.roles}</h2>
+        <ul class="chip-list">
+          {p.roles.map((r) => <li class="chip"><Icon name="check" size={14} /> {r}</li>)}
+        </ul>
+        <a class="btn" href={`${contact}?sujet=${encodeURIComponent(fill(P.similarSubject, { title: p.title }))}`}>{P.similar}</a>
+      </aside>
+    </div>
+
+    {p.slug === 'echos-exposition-art-numerique' && <EchosDetails />}
+
+    <nav class="container pager" aria-label={P.pagerAria}>
+      {prev ? <a href={href(lang, 'project', prev.slug)} rel="prev"><span><Icon name="arrow-left" size={16} /> {P.prev}</span><strong>{prev.title}</strong></a> : <span />}
+      {next ? <a href={href(lang, 'project', next.slug)} rel="next" class="next"><span>{P.next} <Icon name="arrow" size={16} /></span><strong>{next.title}</strong></a> : <span />}
+    </nav>
+  </article>
+
+  <CtaBand title={P.ctaTitle} text={P.ctaText} subject={fill(P.ctaSubject, { title: p.title })} />
+
+  <section class="section section--alt" aria-labelledby="related-title">
+    <div class="container">
+      <h2 id="related-title" class="related-title">{P.related}</h2>
+      <div class="grid grid-3">
+        {related.map((r) => <ProjectCard project={r} />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .project-hero h1 { max-width: 22ch; }
+  .project-hero .eyebrow a { color: inherit; text-decoration: none; }
+  .facts { display: flex; flex-wrap: wrap; gap: 16px 40px; margin-top: 28px; }
+  .facts dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--faint); font-weight: 600; }
+  .facts dd { margin: 4px 0 0; font-weight: 500; }
+  .poster { border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line); }
+  .poster img { width: 100%; }
+  .body-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: start; }
+  .body-grid .prose h2:first-child { margin-top: 0; }
+  .roles { position: sticky; top: calc(var(--header-h) + 24px); display: grid; gap: 20px; }
+  .roles h2 { font-size: var(--step-1); font-family: var(--font-sans); font-weight: 700; }
+  .roles .chip { color: var(--text); }
+  .roles .chip svg { color: var(--accent); }
+  @media (max-width: 860px) { .body-grid { grid-template-columns: 1fr; } .roles { position: static; } }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-bottom: clamp(48px, 7vw, 88px); }
+  .pager a { display: grid; gap: 6px; padding: 22px 24px; border-radius: var(--radius); border: 1px solid var(--line); text-decoration: none; color: var(--text); transition: border-color 0.2s; }
+  .pager a:hover { border-color: var(--accent); }
+  .pager span { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+  .pager .next { text-align: right; justify-items: end; }
+  @media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { text-align: left; justify-items: start; } }
+  .related-title { margin-bottom: 32px; }
+</style>

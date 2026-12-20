@@ -1,0 +1,27 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import { useI18n, fill } from '../i18n';
+interface Props { title: string; description: string; path: string; notice?: string }
+const { title, description, path, notice } = Astro.props;
+const { t } = useI18n(Astro);
+const crumbs = [{ name: title, href: path }];
+---
+<BaseLayout title={title} description={description} breadcrumbs={crumbs}>
+  <section class="page-hero">
+    <div class="narrow">
+      <Breadcrumbs items={crumbs} />
+      <h1>{title}</h1>
+      <p class="muted">{fill(t.common.updated, { date: t.common.updatedDate })}</p>
+      {notice && <p class="legal-notice" role="note">{notice}</p>}
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="narrow prose">
+      <slot />
+    </div>
+  </section>
+</BaseLayout>
+<style>
+  .legal-notice { margin-top: 16px; padding: 12px 16px; border-radius: 12px; background: var(--gold-soft); border: 1px solid var(--gold-bright); font-size: 0.9rem; }
+</style>

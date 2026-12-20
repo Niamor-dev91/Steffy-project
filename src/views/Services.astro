@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Guarantees from '../components/Guarantees.astro';
+import GoogleReviews from '../components/GoogleReviews.astro';
+import { projectFor } from '../data/projects';
+import { SITE } from '../data/site';
+import { useI18n, href } from '../i18n';
+
+const { lang, t } = useI18n(Astro);
+const P = t.pages.services;
+const self = href(lang, 'services');
+const crumbs = [{ name: P.crumb, href: self }];
+const ICONS: Record<string, string> = { montage: 'scissors', captation: 'camera', etalonnage: 'palette', motion: 'layers', reseaux: 'activity' };
+const EXAMPLES: Record<string, string> = { montage: 'nous-sommes-des-heros', captation: 'dfea-couture', etalonnage: 'le-voisin', motion: 'animation-festival-mcm', reseaux: 'construire-une-ecole-en-tanzanie' };
+const services = P.items.map((s) => ({ ...s, icon: ICONS[s.id], project: EXAMPLES[s.id] }));
+const contact = href(lang, 'contact');
+const schema = services.map((s) => ({
+  '@type': 'Service',
+  '@id': `${new URL(self, SITE.url).href}#${s.id}`,
+  name: s.title,
+  description: s.text[0],
+  provider: { '@id': `${SITE.url}/#business` },
+  areaServed: SITE.areaServed.map((n) => ({ '@type': 'Place', name: n })),
+  url: `${new URL(self, SITE.url).href}#${s.id}`,
+}));
+---
+<BaseLayout title={P.title} description={P.description} breadcrumbs={crumbs} schema={schema}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow">{P.eyebrow}</p>
+      <h1>{P.h1}</h1>
+      <p class="lead">{P.lead}</p>
+      <nav class="toc" aria-label={P.tocAria}>
+        {services.map((s) => <a href={`#${s.id}`}><Icon name={s.icon} size={16} /> {s.short}</a>)}
+        <a href={href(lang, 'wedding')}><Icon name="rings" size={16} /> {P.weddingChip}</a>
+      </nav>
+    </div>
+  </section>
+
+  {services.map((s, i) => {
+    const p = projectFor(t, s.project);
+    return (
+      <section class:list={['section', 'svc', { 'section--alt': i % 2 === 0 }]} id={s.id} aria-labelledby={`t-${s.id}`}>
+        <div class="container svc-grid">
+          <div>
+            <span class="icon-badge"><Icon name={s.icon} /></span>
+            <h2 id={`t-${s.id}`}>{s.title}</h2>
+            {s.text.map((x) => <p class="muted">{x}</p>)}
+            <ul class="pts">
+              {s.points.map((pt) => <li><Icon name="check" size={18} /> {pt}</li>)}
+            </ul>
+            <div class="btn-row">
+              <a class="btn" href={`${contact}?sujet=${encodeURIComponent(s.title)}`}>{P.quote}</a>
+              <a class="btn btn--ghost" href={href(lang, 'pricing')}>{P.seePricing}</a>
+            </div>
+          </div>
+          {p && <div class="svc-example"><p class="ex-label">{P.example}</p><ProjectCard project={p} /></div>}
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="section" aria-label={t.pages.home.guaranteesAria}>
+    <div class="container"><Guarantees /></div>
+  </section>
+  <section class="section section--alt" aria-label={t.pages.pricing.reviewsAria}>
+    <div class="container"><GoogleReviews /></div>
+  </section>
+  <CtaBand />
+</BaseLayout>
+
+<style>
+  .toc { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+  .toc a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.88rem; }
+  .toc a:hover { color: var(--text); border-color: var(--accent); }
+  .toc svg { color: var(--accent); }
+  .svc-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  @media (max-width: 860px) { .svc-grid { grid-template-columns: 1fr; } }
+  .svc h2 { margin-bottom: 18px; }
+  .svc .muted + .muted { margin-top: 12px; }
+  .pts { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; margin-block: 24px 28px;  }
+  .pts > * { flex: 1 1 240px; min-width: 0; }
+  .pts li { display: flex; gap: 10px; }
+  .pts svg { flex: none; color: var(--accent); margin-top: 3px; }
+  .ex-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--faint); font-weight: 600; margin-bottom: 12px; }
+</style>

@@ -1,0 +1,294 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import mark from '../assets/brand/mark.png';
+import { useI18n, href, LOCALE, DICTS, type Lang } from '../i18n';
+
+const { lang, t } = useI18n(Astro);
+const alternates = Astro.locals.alternates ?? ({ [lang]: Astro.url.pathname } as Record<Lang, string>);
+const NAV = [
+  { href: href(lang, 'home'), label: t.nav.home },
+  { href: href(lang, 'services'), label: t.nav.services },
+  { href: href(lang, 'portfolio'), label: t.nav.portfolio },
+  { href: href(lang, 'pricing'), label: t.nav.pricing },
+  { href: href(lang, 'about'), label: t.nav.about },
+];
+const home = href(lang, 'home');
+const path = Astro.url.pathname;
+const isActive = (h: string) => (h === home ? path === home : path.startsWith(h));
+const langs = Object.keys(alternates) as Lang[];
+// Suggestion de langue : textes rédigés dans la langue proposée
+const suggest = Object.fromEntries(langs.filter((l) => l !== lang).map((l) => [l, { url: alternates[l], text: DICTS[l].nav.suggest, cta: DICTS[l].nav.suggestCta, close: DICTS[l].nav.dismiss }]));
+---
+<header class="site-header" data-header data-lang={lang} data-suggest={JSON.stringify(suggest)}>
+  <div class="container bar">
+    <a href={home} class="brand" aria-label={t.nav.homeAria}>
+      <Image src={mark} alt="" width={40} height={40} loading="eager" class="brand-mark" />
+      <span class="brand-text">
+        <span class="brand-name">Aixtudio<span>-</span>Montage</span>
+        <span class="brand-sub">{t.nav.brandSub}</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label={t.nav.mainAria}>
+      <ul id="menu" class="nav-list" data-menu>
+        {NAV.map((item) => (
+          <li>
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+          </li>
+        ))}
+        {langs.length > 1 && (
+          <li class="nav-mobile-langs">
+            <ul aria-label={t.nav.language}>
+              {langs.map((l) => (
+                <li><a href={alternates[l]} hreflang={LOCALE[l].html} lang={LOCALE[l].html} aria-current={l === lang ? 'true' : undefined} data-set-lang={l}>{LOCALE[l].name}</a></li>
+              ))}
+            </ul>
+          </li>
+        )}
+        <li class="nav-mobile-cta">
+          <a class="btn" href={href(lang, 'booking')}><Icon name="calendar" /> {t.nav.book}</a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="bar-actions">
+      {langs.length > 1 && (
+        <details class="lang-switch" data-lang-switch>
+          <summary aria-label={`${t.nav.language} : ${LOCALE[lang].name}`}><Icon name="globe" size={18} /> <span>{LOCALE[lang].short}</span></summary>
+          <ul>
+            {langs.map((l) => (
+              <li>
+                <a href={alternates[l]} hreflang={LOCALE[l].html} lang={LOCALE[l].html} aria-current={l === lang ? 'true' : undefined} data-set-lang={l}>
+                  <span class="ls-code">{LOCALE[l].short}</span> {LOCALE[l].name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label={t.nav.themeDark} title={t.nav.themeTitle}>
+        <Icon name="moon" class="i-moon" />
+        <Icon name="sun" class="i-sun" />
+      </button>
+      <a class="btn btn--sm header-cta" href={href(lang, 'contact')}>{t.nav.quote}</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+        <span class="sr-only" data-menu-label>{t.nav.menuOpen}</span>
+        <Icon name="menu" class="i-open" />
+        <Icon name="close" class="i-close" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<script>
+  const UI = JSON.parse(document.getElementById('ax-ui')?.textContent || '{}');
+  const header = document.querySelector<HTMLElement>('[data-header]')!;
+  const toggle = header.querySelector<HTMLButtonElement>('[data-menu-toggle]')!;
+  const label = header.querySelector<HTMLElement>('[data-menu-label]')!;
+  const menu = header.querySelector<HTMLElement>('[data-menu]')!;
+
+  const setOpen = (open: boolean) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    label.textContent = open ? UI.menuClose : UI.menuOpen;
+    header.classList.toggle('is-open', open);
+    document.body.style.overflow = open ? 'hidden' : '';
+  };
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && header.classList.contains('is-open')) { setOpen(false); toggle.focus(); }
+  });
+  menu.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); });
+  matchMedia('(min-width: 1024px)').addEventListener('change', () => setOpen(false));
+
+  // --- En-tête : ombre au défilement + masquage en descendant, retour en remontant ---
+  let lastY = scrollY;
+  let ticking = false;
+  const onScroll = () => {
+    const y = scrollY;
+    header.classList.toggle('is-scrolled', y > 8);
+    const goingDown = y > lastY + 4;
+    const goingUp = y < lastY - 4;
+    const focusInside = header.contains(document.activeElement);
+    if (goingDown && y > 320 && !header.classList.contains('is-open') && !focusInside) header.classList.add('is-hidden');
+    else if (goingUp || y < 320) header.classList.remove('is-hidden');
+    if (goingDown || goingUp) lastY = y;
+    ticking = false;
+  };
+  requestAnimationFrame(onScroll);
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+
+  // --- Mode clair / nuit ---
+  const root = document.documentElement;
+  const themeBtn = header.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+  const meta = document.querySelector<HTMLMetaElement>('meta[data-theme-color]');
+  const sync = () => {
+    const dark = root.dataset.theme === 'dark';
+    themeBtn.setAttribute('aria-label', dark ? UI.themeLight : UI.themeDark);
+    themeBtn.setAttribute('aria-pressed', String(dark));
+    if (meta) meta.content = dark ? '#18111f' : '#faf7f2';
+  };
+  const apply = (theme: 'light' | 'dark') => { root.dataset.theme = theme; sync(); };
+  sync();
+
+  themeBtn.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('ax-theme', next); } catch {}
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+    if (!doc.startViewTransition || reduce) return apply(next);
+    const r = themeBtn.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    root.style.setProperty('--vt-x', `${x}px`);
+    root.style.setProperty('--vt-y', `${y}px`);
+    root.style.setProperty('--vt-r', `${Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))}px`);
+    root.classList.add('theme-switching');
+    doc.startViewTransition(() => apply(next)).finished.finally(() => root.classList.remove('theme-switching'));
+  });
+
+  // --- Sélecteur de langue ---
+  const ls = header.querySelector<HTMLDetailsElement>('[data-lang-switch]');
+  document.addEventListener('click', (e) => { if (ls?.open && !ls.contains(e.target as Node)) ls.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ls?.open) { ls.open = false; ls.querySelector('summary')?.focus(); } });
+  header.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-set-lang]');
+    if (a) try { localStorage.setItem('ax-lang', a.dataset.setLang!); } catch {}
+  });
+
+  // --- Suggestion douce de langue (jamais de redirection automatique) ---
+  (() => {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem('ax-lang'); } catch {}
+    if (saved) return;
+    const current = header.dataset.lang;
+    const offers = JSON.parse(header.dataset.suggest || '{}');
+    const wanted = (navigator.languages || [navigator.language]).map((l) => l.slice(0, 2).toLowerCase()).find((l) => l in offers || l === current);
+    if (!wanted || wanted === current || !offers[wanted]) return;
+    const o = offers[wanted];
+    const bar = document.createElement('div');
+    bar.className = 'lang-suggest';
+    bar.lang = wanted;
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', o.text);
+    bar.innerHTML = `<p></p><a class="btn btn--sm"></a><button type="button" class="ls-close"></button>`;
+    bar.querySelector('p')!.textContent = o.text;
+    const a = bar.querySelector('a')!; a.href = o.url; a.textContent = o.cta; a.hreflang = wanted;
+    const x = bar.querySelector('button')!; x.textContent = '×'; x.setAttribute('aria-label', o.close);
+    const remember = (v: string) => { try { localStorage.setItem('ax-lang', v); } catch {} };
+    a.addEventListener('click', () => remember(wanted));
+    x.addEventListener('click', () => { remember(current!); bar.remove(); });
+    document.body.append(bar);
+  })();
+
+  // Suit le réglage du système tant que le visiteur n'a pas choisi
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem('ax-theme'); } catch {}
+    if (!saved) apply(e.matches ? 'dark' : 'light');
+  });
+</script>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50; height: var(--header-h);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, box-shadow 0.3s, transform 0.35s var(--ease);
+  }
+  /* Flou sur un pseudo-élément : un backdrop-filter sur l'en-tête piégerait le menu mobile (position: fixed) */
+  .site-header::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: var(--header-bg); backdrop-filter: blur(14px) saturate(140%); -webkit-backdrop-filter: blur(14px) saturate(140%);
+    transition: background-color 0.3s;
+  }
+  .site-header.is-scrolled { border-color: var(--line); box-shadow: 0 8px 24px -18px rgba(20, 10, 40, 0.35); }
+  .site-header.is-scrolled::before { background: var(--header-bg-scrolled); }
+  .site-header.is-hidden { transform: translateY(-100%); box-shadow: none; }
+  @media (prefers-reduced-motion: reduce) { .site-header { transition: none; } }
+  .bar { height: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--text); flex: none; }
+  .brand-mark { width: 42px; height: 42px; object-fit: contain; padding: 5px; border-radius: 12px; background: #22143a; box-shadow: 0 6px 14px -8px rgba(34, 20, 58, 0.6); }
+  .brand-text { display: grid; line-height: 1.1; }
+  .brand-name { font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.95rem; }
+  .brand-name span { color: var(--accent); }
+  .brand-sub { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.06em; }
+
+  .nav-list { display: flex; gap: 4px; list-style: none; padding: 0; }
+  .nav-list a:not(.btn) {
+    display: block; padding: 8px 14px; border-radius: 999px; color: var(--muted); text-decoration: none;
+    font-size: 0.92rem; font-weight: 500; transition: color 0.2s, background-color 0.2s;
+  }
+  .nav-list a:not(.btn):hover { color: var(--text); background: var(--tint); }
+  .nav-list a[aria-current='page'] { color: var(--text); background: var(--tint-strong); }
+  .nav-mobile-cta { display: none; }
+  .bar-actions { display: flex; align-items: center; gap: 10px; }
+  .lang-switch { position: relative; }
+  .lang-switch summary {
+    list-style: none; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 12px; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--line-strong); color: var(--text); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.06em;
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+  .lang-switch summary::-webkit-details-marker { display: none; }
+  .lang-switch summary:hover, .lang-switch[open] summary { border-color: var(--accent); background: var(--tint); color: var(--accent); }
+  .lang-switch ul {
+    position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; min-width: 180px; list-style: none; margin: 0; padding: 6px;
+    background: var(--surface); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: var(--shadow);
+    animation: ls-in 0.2s var(--ease);
+  }
+  @keyframes ls-in { from { opacity: 0; transform: translateY(-6px); } }
+  .lang-switch a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: var(--text); text-decoration: none; font-weight: 500; font-size: 0.92rem; }
+  .lang-switch a:hover { background: var(--tint); color: var(--text); }
+  .lang-switch a[aria-current] { background: var(--tint-strong); }
+  .ls-code { display: inline-grid; place-items: center; width: 30px; height: 22px; border-radius: 6px; background: var(--tint); color: var(--accent); font-size: 0.72rem; font-weight: 800; }
+  .nav-mobile-langs { display: none; }
+  .theme-toggle {
+    position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px;
+    background: transparent; border: 1px solid var(--line-strong); color: var(--text);
+    transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+  }
+  .theme-toggle:hover { border-color: var(--accent); background: var(--tint); color: var(--accent); }
+  .theme-toggle :global(svg) { width: 20px; height: 20px; transition: transform 0.4s var(--ease), opacity 0.3s; grid-area: 1 / 1; }
+  .theme-toggle :global(.i-sun) { opacity: 0; transform: rotate(-90deg) scale(0.6); }
+  :global([data-theme='dark']) .theme-toggle :global(.i-sun) { opacity: 1; transform: none; }
+  :global([data-theme='dark']) .theme-toggle :global(.i-moon) { opacity: 0; transform: rotate(90deg) scale(0.6); }
+  .brand-mark { border: 1px solid transparent; }
+  :global([data-theme='dark']) .brand-mark { border-color: var(--line-strong); }
+  .menu-toggle {
+    display: none; width: 46px; height: 46px; border-radius: 12px; place-items: center;
+    background: transparent; border: 1px solid var(--line-strong); color: var(--text);
+  }
+  .menu-toggle :global(.i-close) { display: none; }
+  .is-open .menu-toggle :global(.i-open) { display: none; }
+  .is-open .menu-toggle :global(.i-close) { display: block; }
+
+  @media (max-width: 1023px) {
+    .menu-toggle { display: grid; }
+    .nav-list {
+      position: fixed; inset: var(--header-h) 0 0 0; flex-direction: column; gap: 4px;
+      padding: 24px var(--gutter) 40px; background: var(--bg); overflow-y: auto;
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      transition: opacity 0.25s, transform 0.25s var(--ease), visibility 0.25s;
+    }
+    .is-open .nav-list { opacity: 1; visibility: visible; transform: none; }
+    .nav-list a:not(.btn) { font-size: 1.35rem; padding: 14px 12px; font-family: var(--font-serif); border-radius: 12px; }
+    .nav-mobile-cta { display: block; margin-top: 20px; }
+    .nav-mobile-langs { display: block; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .nav-mobile-langs ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+    .nav-mobile-langs a { font-family: var(--font-sans) !important; font-size: 0.95rem !important; padding: 8px 14px !important; border: 1px solid var(--line-strong); }
+    .nav-mobile-langs a[aria-current] { background: var(--tint-strong); color: var(--text); }
+    .lang-switch { display: none; }
+    .nav-mobile-cta .btn { width: 100%; }
+  }
+  @media (max-width: 560px) {
+    .header-cta { display: none; }
+    .brand-sub { display: none; }
+  }
+  @media (max-width: 420px) {
+    .bar { gap: 10px; }
+    .brand { gap: 8px; min-width: 0; }
+    .brand-mark { width: 38px; height: 38px; }
+    .brand-name { font-size: 0.8rem; letter-spacing: 0.05em; }
+    .bar-actions { gap: 6px; }
+    .theme-toggle, .menu-toggle { width: 42px; height: 42px; }
+  }
+</style>

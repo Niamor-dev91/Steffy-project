@@ -1,0 +1,29 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Project } from '../data/projects';
+import { useI18n, href } from '../i18n';
+interface Props { project: Project; headingLevel?: 'h2' | 'h3'; eager?: boolean }
+const { project: p, headingLevel = 'h3', eager = false } = Astro.props;
+const H = headingLevel;
+const date = new Date(p.date);
+const { lang, t } = useI18n(Astro);
+---
+<!-- La carte est un « conteneur » : si elle s'élargit (dernière ligne d'une grille), elle passe en format paysage. -->
+<article class="project-card" data-category={p.category} data-reveal>
+  <div class="pc">
+    <div class="thumb">
+      <Image src={p.image} alt={p.imageAlt} widths={[400, 640, 900]} sizes="(min-width: 1100px) 440px, (min-width: 700px) 50vw, 100vw" loading={eager ? 'eager' : 'lazy'} />
+      {p.video && <span class="badge-video"><Icon name="play" size={12} /> {t.common.video}</span>}
+    </div>
+    <div class="body">
+      <p class="meta">
+        <span class="cat">{t.categories[p.category].singular}</span>
+        <time datetime={p.date}>{date.getFullYear()}</time>
+      </p>
+      <H><a href={href(lang, 'project', p.slug)}>{p.title}</a></H>
+      <p class="desc">{p.description}</p>
+      <span class="more" aria-hidden="true">{t.common.viewProject} <Icon name="arrow" size={16} /></span>
+    </div>
+  </div>
+</article>

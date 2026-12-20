@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Icon from '../components/Icon.astro';
+import GoogleReviews from '../components/GoogleReviews.astro';
+import SocialFollow from '../components/SocialFollow.astro';
+import { SITE } from '../data/site';
+import { OFFER_GROUPS } from '../data/pricing';
+import { useI18n, href, fill, money } from '../i18n';
+const { lang, t } = useI18n(Astro);
+const P = t.pages.contact;
+// Formules du site, pour pré-remplir le formulaire depuis « Choisir cette offre » (?formule=focus-1)
+const TYPE_BY_GROUP: Record<string, number> = { 'post-production': 0, focus: 1, 'serie-duo': 2, 'serie-rythme': 2 };
+const budgetIndex = (n: number) => (n < 500 ? 0 : n < 1500 ? 1 : n <= 3000 ? 2 : 3);
+const offers = Object.fromEntries(
+  OFFER_GROUPS.flatMap((g) =>
+    g.offers.map((o, i) => {
+      const txt = t.pricing.groups[g.key].offers[i];
+      const price = `${money(o.price, lang)} ${t.common.exclVat}${o.monthly ? t.common.perMonth : ''}`;
+      return [`${g.key}-${i}`, {
+        name: txt.name, group: t.pricing.groups[g.key].title, price, duration: txt.duration, features: txt.features,
+        type: TYPE_BY_GROUP[g.key], budget: budgetIndex(o.price),
+        subject: fill(t.pricing.chooseSubject, { name: txt.name }),
+        message: fill(t.form.pickedMessage, { name: txt.name, price, duration: txt.duration.charAt(0).toLowerCase() + txt.duration.slice(1) }),
+      }];
+    }),
+  ),
+);
+const crumbs = [{ name: P.crumb, href: href(lang, 'contact') }];
+---
+<BaseLayout title={P.title} description={P.description} breadcrumbs={crumbs} pageType="ContactPage" hideMobileActions>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow">{P.eyebrow}</p>
+      <h1>{P.h1}</h1>
+      <p class="lead">{P.lead}</p>
+      <ol class="next-steps" aria-label={P.stepsAria}>
+        {P.steps.map((s, i) => <li><span>{i + 1}</span><div><strong>{s.title}</strong>{s.text}</div></li>)}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container contact-grid">
+      <div class="card card--static" id="devis">
+        <h2 class="form-title">{P.formTitle}</h2>
+        <p class="form-sub">{P.formSub}</p>
+        <div class="picked" data-picked data-offers={JSON.stringify(offers)} hidden>
+          <div class="picked-head">
+            <span class="picked-label"><Icon name="check" size={16} /> {t.form.pickedTitle}</span>
+            <a href={`${href(lang, 'pricing')}#post-production`} class="picked-change">{t.form.pickedChange}</a>
+          </div>
+          <p class="picked-name"><span data-p-group></span> · <strong data-p-name></strong></p>
+          <p class="picked-price"><span data-p-price></span> · <span data-p-duration></span></p>
+          <ul class="picked-features" data-p-features></ul>
+        </div>
+        <ContactForm />
+      </div>
+      <aside class="contact-aside">
+        <div class="card">
+          <h2 class="aside-title">{P.coordTitle}</h2>
+          <ul class="contact-list">
+            <li><Icon name="mail" /><div><span>{P.email}</span><a href={`mailto:${SITE.email}`}>{SITE.email}</a></div></li>
+            <li><Icon name="phone" /><div><span>{P.phone}</span><a href={`tel:${SITE.phone}`}>{lang === 'fr' ? SITE.phoneDisplay : '+33 6 78 57 48 77'}</a></div></li>
+            <li><Icon name="pin" /><div><span>{P.zone}</span>{P.zoneText}</div></li>
+            <li><Icon name="globe" /><div><span>{P.languages}</span>{P.languagesText}</div></li>
+          </ul>
+          <a class="btn btn--ghost btn--sm" href="/stephanie-vannel-aixtudio-montage.vcf" download><Icon name="download" /> {P.vcard}</a>
+        </div>
+        <div class="card">
+          <h2 class="aside-title">{P.trustTitle}</h2>
+          <GoogleReviews heading={false} />
+        </div>
+        <div class="card rdv">
+          <span class="icon-badge"><Icon name="calendar" /></span>
+          <h2 class="aside-title">{P.rdvTitle}</h2>
+          <p>{P.rdvText}</p>
+          <a class="btn" href={href(lang, 'booking')}>{P.rdvCta}</a>
+        </div>
+        <div class="card">
+          <h2 class="aside-title">{P.followTitle}</h2>
+          <SocialFollow compact />
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Pré-remplissage depuis une formule choisie sur la page Tarifs
+  const box = document.querySelector<HTMLElement>('[data-picked]');
+  const key = new URLSearchParams(location.search).get('formule');
+  const offers = box ? JSON.parse(box.dataset.offers || '{}') : {};
+  const o = key ? offers[key] : null;
+  const form = document.querySelector<HTMLFormElement>('form[data-form]');
+  if (box && o && form) {
+    box.querySelector('[data-p-group]')!.textContent = o.group;
+    box.querySelector('[data-p-name]')!.textContent = o.name;
+    box.querySelector('[data-p-price]')!.textContent = o.price;
+    box.querySelector('[data-p-duration]')!.textContent = o.duration;
+    const ul = box.querySelector('[data-p-features]')!;
+    o.features.forEach((f: string) => { const li = document.createElement('li'); li.textContent = f; ul.append(li); });
+    box.hidden = false;
+
+    const sel = (name: string, idx: number) => {
+      const s = form.querySelector<HTMLSelectElement>(`select[name="${name}"]`);
+      if (s && s.options[idx + 1]) s.selectedIndex = idx + 1; // l'option 0 est « — Choisir — »
+    };
+    sel('type', o.type);
+    sel('budget', o.budget);
+    const subj = form.querySelector<HTMLInputElement>('[name="sujet"]');
+    if (subj) subj.value = o.subject;
+    const msg = form.querySelector<HTMLTextAreaElement>('[name="message"]');
+    if (msg && !msg.value) msg.value = o.message;
+    form.querySelectorAll('select, [name="sujet"], [name="message"]').forEach((el) => el.classList.add('is-prefilled'));
+  }
+</script>
+
+<style>
+  .contact-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(20px, 3vw, 32px); align-items: start; }
+  @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
+  .form-title, .aside-title { font-family: var(--font-sans); font-size: var(--step-1); font-weight: 700; margin-bottom: 22px; }
+  .contact-aside { display: grid; gap: 20px; }
+  .contact-list { list-style: none; padding: 0; display: grid; gap: 18px; margin-bottom: 24px; }
+  .contact-list li { display: flex; gap: 14px; color: var(--muted); }
+  .contact-list svg { flex: none; color: var(--accent); margin-top: 2px; }
+  .contact-list span { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--faint); font-weight: 600; }
+  .contact-list a { color: var(--text); text-decoration: none; word-break: break-word; }
+  .contact-list a:hover { color: var(--accent); }
+  .rdv .aside-title { margin-bottom: 10px; }
+  .picked {
+    margin-bottom: 24px; padding: 18px 20px; border-radius: var(--radius);
+    background: linear-gradient(135deg, var(--tint-strong), var(--tint)); border: 1px solid var(--accent);
+    animation: picked-in 0.5s var(--ease);
+  }
+  @keyframes picked-in { from { opacity: 0; transform: translateY(-8px); } }
+  .picked-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .picked-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+  .picked-change { font-size: 0.85rem; font-weight: 600; }
+  .picked-name { font-size: 1.05rem; }
+  .picked-name strong { font-family: var(--font-serif); font-size: 1.35rem; font-weight: 500; }
+  .picked-price { color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
+  .picked-features { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin-top: 12px; }
+  .picked-features :global(li) { padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 0.8rem; }
+  .contact-grid :global(.is-prefilled) { border-color: var(--accent); background: color-mix(in srgb, var(--tint) 60%, var(--bg)); }
+  .form-sub { color: var(--faint); font-size: 0.88rem; margin: -12px 0 20px; }
+  .next-steps { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 14px;  margin-top: 32px; }
+  .next-steps > * { flex: 1 1 240px; min-width: 0; }
+  .next-steps li { display: flex; gap: 14px; align-items: flex-start; color: var(--muted); font-size: 0.93rem; }
+  .next-steps strong { display: block; color: var(--text); }
+  .next-steps span { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--btn-bg); color: var(--btn-fg); font-weight: 700; }
+  .contact-aside :global(.rv-list) { gap: 12px; }
+  .contact-aside :global(.rv-list > *) { flex-basis: 100%; }
+  .contact-aside :global(.rv-list li) { padding: 18px; background: var(--bg); }
+  .contact-aside :global(.rv-list blockquote p) { font-size: 0.92rem; }
+  .contact-aside :global(.rv-links) { font-size: 0.85rem; margin-top: 14px; }
+  .rdv p { margin-bottom: 20px; }
+</style>

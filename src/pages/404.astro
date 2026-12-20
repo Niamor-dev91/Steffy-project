@@ -1,0 +1,6 @@
+---
+// Page 404 (servie par Apache via ErrorDocument) : en français, avec liens vers les autres langues.
+import NotFound from '../views/NotFound.astro';
+Astro.locals.lang = 'fr';
+---
+<NotFound />

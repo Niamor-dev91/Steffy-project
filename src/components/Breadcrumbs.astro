@@ -1,0 +1,15 @@
+---
+import { useI18n, href } from '../i18n';
+export interface Crumb { name: string; href: string }
+interface Props { items: Crumb[] }
+const { items } = Astro.props;
+const { lang, t } = useI18n(Astro);
+const all = [{ name: t.common.home, href: href(lang, 'home') }, ...items];
+---
+<nav class="breadcrumbs" aria-label={t.common.breadcrumbAria}>
+  <ol>
+    {all.map((c, i) => (
+      <li>{i === all.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.href}>{c.name}</a>}</li>
+    ))}
+  </ol>
+</nav>

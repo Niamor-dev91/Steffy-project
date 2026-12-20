@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /merci/
+Disallow: /en/thank-you/
+Disallow: /es/gracias/
+Disallow: /sw/asante/
+
+Sitemap: https://aixtudio-montage.fr/sitemap-index.xml

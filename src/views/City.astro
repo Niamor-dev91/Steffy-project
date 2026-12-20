@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Guarantees from '../components/Guarantees.astro';
+import GoogleReviews from '../components/GoogleReviews.astro';
+import { CITIES, type CityKey } from '../data/cities';
+import { projectFor, type Project } from '../data/projects';
+import { SITE } from '../data/site';
+import { useI18n, href, fill } from '../i18n';
+
+interface Props { city: CityKey }
+const { lang, t } = useI18n(Astro);
+const P = t.pages.city;
+const c = CITIES.find((x) => x.slug === Astro.props.city)!;
+const C = t.cities[c.slug];
+const name = P.cityName[c.slug];
+const path = href(lang, 'city', c.slug);
+const crumbs = [{ name: C.h1, href: path }];
+const projects = c.projects.map((s) => projectFor(t, s)).filter(Boolean) as Project[];
+const SVC_ICONS = ['camera', 'activity', 'mic', 'sparkles', 'scissors', 'layers'];
+const services = P.services.map((s, i) => ({ ...s, icon: SVC_ICONS[i] }));
+const contact = href(lang, 'contact');
+const subject = fill(P.quoteSubject, { city: name });
+const schema = [
+  {
+    '@type': 'Service',
+    '@id': `${new URL(path, SITE.url).href}#service`,
+    name: C.h1,
+    serviceType: P.serviceType,
+    description: C.description,
+    provider: { '@id': `${SITE.url}/#business` },
+    areaServed: [
+      { '@type': 'City', name: P.cityName[c.slug], geo: { '@type': 'GeoCoordinates', latitude: c.geo.lat, longitude: c.geo.lng } },
+      ...c.nearby.map((n) => ({ '@type': 'Place', name: n })),
+    ],
+    offers: { '@type': 'AggregateOffer', priceCurrency: 'EUR', lowPrice: 200, highPrice: 3200, offerCount: 12 },
+  },
+  { '@type': 'FAQPage', mainEntity: C.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<BaseLayout title={C.seoTitle} description={C.description} breadcrumbs={crumbs} schema={schema}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow">{fill(P.eyebrow, { city: name })}</p>
+      <h1>{C.h1}</h1>
+      <p class="lead">{C.lead}</p>
+      <div class="btn-row" style="margin-top:28px">
+        <a class="btn" href={`${contact}?sujet=${encodeURIComponent(subject)}`}>{P.ctaPrimary} <Icon name="arrow" /></a>
+        <a class="btn btn--ghost" href="#realisations">{fill(P.ctaSecondary, { city: name })}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" aria-labelledby="intro-t">
+    <div class="container intro-grid">
+      <div class="prose">
+        <h2 id="intro-t">{fill(P.introTitle, { city: name })}</h2>
+        {C.intro.map((x) => <p>{x}</p>)}
+      </div>
+      <ul class="why">
+        {C.why.map((w) => <li class="card" data-reveal><h3>{w.title}</h3><p>{w.text}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="svc-t">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{fill(P.servicesEyebrow, { city: name })}</p>
+        <h2 id="svc-t">{P.servicesTitle}</h2>
+      </div>
+      <div class="grid grid-3">
+        {services.map((s) => <div class="card" data-reveal><span class="icon-badge"><Icon name={s.icon} /></span><h3>{s.title}</h3><p>{s.text}</p></div>)}
+      </div>
+      <p class="aside"><a class="link-arrow" href={href(lang, 'pricing')}>{P.seePricing} <Icon name="arrow" /></a></p>
+    </div>
+  </section>
+
+  <section class="section" id="realisations" aria-labelledby="work-t">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{P.workEyebrow}</p>
+        <h2 id="work-t">{fill(P.workTitle, { city: name })}</h2>
+      </div>
+      <div class="grid grid-3">
+        {projects.map((p) => <ProjectCard project={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-label={P.reviewsAria}>
+    <div class="container"><GoogleReviews /></div>
+  </section>
+
+  <section class="section" aria-label={P.guaranteesAria}>
+    <div class="container"><Guarantees /></div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="zone-t">
+    <div class="narrow">
+      <h2 id="zone-t" class="zone-title">{P.zoneTitle}</h2>
+      <ul class="chip-list zone">
+        {c.nearby.map((n) => <li class="chip"><Icon name="pin" size={14} /> {n}</li>)}
+      </ul>
+      <h2 class="zone-title">{P.faqTitle}</h2>
+      <Faq items={C.faq} />
+      <p class="other">
+        {CITIES.filter((x) => x.slug !== c.slug).map((x) => (
+          <>{fill(P.other, { city: P.cityName[x.slug] })} <a href={href(lang, 'city', x.slug)}>{t.cities[x.slug].h1}</a></>
+        ))}
+      </p>
+    </div>
+  </section>
+
+  <CtaBand title={fill(P.ctaTitle, { city: name })} subject={subject} />
+</BaseLayout>
+
+<style>
+  .intro-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
+  @media (max-width: 860px) { .intro-grid { grid-template-columns: 1fr; } }
+  .intro-grid h2 { margin-bottom: 8px; }
+  .why { list-style: none; padding: 0; display: grid; gap: 14px; }
+  .why h3 { font-size: 1.05rem; font-family: var(--font-sans); font-weight: 700; margin-bottom: 4px; }
+  .aside { margin-top: 28px; }
+  .zone-title { font-size: var(--step-2); margin-block: 0 22px; }
+  .zone { margin-bottom: 56px; }
+  .zone .chip { color: var(--text); }
+  .zone .chip :global(svg) { color: var(--accent); }
+  .other { margin-top: 32px; color: var(--muted); }
+</style>

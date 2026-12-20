@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PortfolioGrid from '../components/PortfolioGrid.astro';
+import { projectsFor, type CategoryKey } from '../data/projects';
+import { SITE } from '../data/site';
+import { truncate } from '../lib/text';
+import { useI18n, href, fill } from '../i18n';
+interface Props { category: CategoryKey }
+const { category: key } = Astro.props;
+const { lang, t } = useI18n(Astro);
+const P = t.pages.portfolio;
+const cat = t.categories[key];
+const items = projectsFor(t).filter((p) => p.category === key);
+const crumbs = [
+  { name: P.crumb, href: href(lang, 'portfolio') },
+  { name: cat.label, href: href(lang, 'category', key) },
+];
+const itemList = {
+  '@type': 'ItemList',
+  name: cat.title,
+  itemListElement: items.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(href(lang, 'project', p.slug), SITE.url).href, name: p.title })),
+};
+---
+<BaseLayout
+  title={fill(P.categoryTitle, { title: cat.title })}
+  description={truncate(`${cat.intro} ${P.categoryDescSuffix}`)}
+  breadcrumbs={crumbs}
+  pageType="CollectionPage"
+  schema={[itemList]}
+>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow">{fill(items.length > 1 ? P.categoryEyebrowMany : P.categoryEyebrowOne, { n: items.length })}</p>
+      <h1>{cat.title}</h1>
+      <p class="lead">{cat.intro}</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <PortfolioGrid active={key} />
+    </div>
+  </section>
+</BaseLayout>

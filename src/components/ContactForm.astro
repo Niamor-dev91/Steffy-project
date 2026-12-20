@@ -1,0 +1,68 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+import { useI18n, href } from '../i18n';
+const { lang, t } = useI18n(Astro);
+const f = t.form;
+---
+<form class="form" data-form data-endpoint={SITE.formEndpoint || undefined} data-mailto={SITE.email} data-subject={f.mailSubject} data-thanks={href(lang, 'thanks')} method="post" action={SITE.formEndpoint || `mailto:${SITE.email}`}>
+  {SITE.formAccessKey && <input type="hidden" name="access_key" value={SITE.formAccessKey} />}
+  <input type="hidden" name="langue" value={lang} />
+  <div class="form-row">
+    <div class="field">
+      <label for="cf-nom">{f.name} <span class="req" aria-hidden="true">*</span></label>
+      <input id="cf-nom" name="nom" data-label={f.name} autocomplete="name" required />
+    </div>
+    <div class="field">
+      <label for="cf-societe">{f.company}</label>
+      <input id="cf-societe" name="societe" data-label={f.company} autocomplete="organization" />
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="field">
+      <label for="cf-email">{f.email} <span class="req" aria-hidden="true">*</span></label>
+      <input id="cf-email" name="email" type="email" data-label={f.email} autocomplete="email" inputmode="email" required />
+    </div>
+    <div class="field">
+      <label for="cf-tel">{f.phone}</label>
+      <input id="cf-tel" name="telephone" type="tel" data-label={f.phone} autocomplete="tel" inputmode="tel" />
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="field">
+      <label for="cf-type">{f.type}</label>
+      <select id="cf-type" name="type" data-label={f.type}>
+        <option value="">{f.typeChoose}</option>
+        {f.types.map((o) => <option>{o}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="cf-budget">{f.budget}</label>
+      <select id="cf-budget" name="budget" data-label={f.budget}>
+        <option value="">{f.budgetUnknown}</option>
+        {f.budgets.map((o) => <option>{o}</option>)}
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label for="cf-sujet">{f.subject}</label>
+    <input id="cf-sujet" name="sujet" data-label={f.subject} />
+  </div>
+  <div class="field">
+    <label for="cf-msg">{f.message} <span class="req" aria-hidden="true">*</span></label>
+    <textarea id="cf-msg" name="message" data-label={f.message} required minlength="10" aria-describedby="cf-msg-hint"></textarea>
+    <span class="hint" id="cf-msg-hint">{f.messageHint}</span>
+  </div>
+  <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <p class="consent">
+    {f.consent} <a href={href(lang, 'privacy')}>{f.consentLink}</a>.
+  </p>
+  <div class="submit-row">
+    <button class="btn" type="submit"><Icon name="mail" /> {f.submit}</button>
+    <span class="submit-note"><Icon name="shield" size={16} /> {f.submitNote}</span>
+  </div>
+  <p class="form-status" data-status role="status" hidden></p>
+</form>
+<script>
+  import '../scripts/forms';
+</script>

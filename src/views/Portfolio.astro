@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PortfolioGrid from '../components/PortfolioGrid.astro';
+import { projectsFor } from '../data/projects';
+import { SITE } from '../data/site';
+import { useI18n, href } from '../i18n';
+const { lang, t } = useI18n(Astro);
+const P = t.pages.portfolio;
+const crumbs = [{ name: P.crumb, href: href(lang, 'portfolio') }];
+const itemList = {
+  '@type': 'ItemList',
+  name: P.listName,
+  itemListElement: projectsFor(t).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(href(lang, 'project', p.slug), SITE.url).href, name: p.title })),
+};
+---
+<BaseLayout title={P.title} description={P.description} breadcrumbs={crumbs} pageType="CollectionPage" schema={[itemList]}>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow">{P.eyebrow}</p>
+      <h1>{P.h1}</h1>
+      <p class="lead">{P.lead}</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <PortfolioGrid />
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,62 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import { CATEGORY_KEYS, projectsFor, type CategoryKey } from '../data/projects';
+import { useI18n, href } from '../i18n';
+interface Props { active?: CategoryKey }
+const { active } = Astro.props;
+const { lang, t } = useI18n(Astro);
+const projectsSorted = projectsFor(t);
+const counts = Object.fromEntries(CATEGORY_KEYS.map((k) => [k, projectsSorted.filter((p) => p.category === k).length]));
+const list = active ? projectsSorted.filter((p) => p.category === active) : projectsSorted;
+---
+<div data-portfolio>
+  <nav class="filters" aria-label={t.pages.portfolio.filterAria}>
+    <a href={href(lang, 'portfolio')} data-filter="all" aria-current={!active ? 'page' : undefined}>{t.pages.portfolio.all} <span>{projectsSorted.length}</span></a>
+    {CATEGORY_KEYS.map((k) => (
+      <a href={href(lang, 'category', k)} data-filter={k} aria-current={active === k ? 'page' : undefined}>
+        {t.categories[k].label} <span>{counts[k]}</span>
+      </a>
+    ))}
+  </nav>
+  <p class="sr-only" aria-live="polite" data-filter-status></p>
+  <div class="grid grid-3" data-grid>
+    {list.map((p, i) => <ProjectCard project={p} headingLevel="h2" eager={i < 3} />)}
+  </div>
+</div>
+
+{!active && (
+  <script>
+    // Filtrage instantané sur /portfolio/ (les liens restent de vraies pages indexables).
+    const root = document.querySelector<HTMLElement>('[data-portfolio]');
+    const UI: Record<string, string> = JSON.parse(document.getElementById('ax-ui')?.textContent || '{}');
+    if (root) {
+      const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-filter]')];
+      const cards = [...root.querySelectorAll<HTMLElement>('[data-category]')];
+      const status = root.querySelector<HTMLElement>('[data-filter-status]')!;
+      const apply = (f: string) => {
+        let n = 0;
+        cards.forEach((c) => { const on = f === 'all' || c.dataset.category === f; c.hidden = !on; if (on) n++; });
+        links.forEach((l) => (l.dataset.filter === f ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')));
+        status.textContent = (n > 1 ? UI.shownMany : UI.shownOne).replace('{n}', String(n));
+      };
+      root.addEventListener('click', (e) => {
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('[data-filter]');
+        if (!a || e.metaKey || e.ctrlKey) return;
+        e.preventDefault();
+        apply(a.dataset.filter!);
+      });
+    }
+  </script>
+)}
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 36px; }
+  .filters a {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 18px; border-radius: 999px;
+    border: 1px solid var(--line-strong); color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .filters a span { font-size: 0.75rem; opacity: 0.7; }
+  .filters a:hover { color: var(--text); border-color: var(--accent); }
+  .filters a[aria-current] { background: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-bg); }
+</style>

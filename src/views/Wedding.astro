@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import Faq from '../components/Faq.astro';
+import { WEDDING } from '../data/wedding';
+import { SITE } from '../data/site';
+import { useI18n, href, fill, money, LOCALE } from '../i18n';
+
+const { lang, t } = useI18n(Astro);
+const P = t.pages.wedding;
+const W = t.wedding;
+const self = href(lang, 'wedding');
+const crumbs = [{ name: P.crumb, href: self }];
+const ttc = (ht: number) => Math.round(ht * (1 + WEDDING.vat));
+const eur = (n: number) => money(n, lang);
+const packages = WEDDING.packages.map((p, i) => ({ ...p, ...W.packages[i] }));
+const extras = WEDDING.extras.map((x, i) => ({ ...x, ...W.extras[i] }));
+const deliveries = WEDDING.deliveries.map((d, i) => ({ ...d, ...W.deliveries[i] }));
+const minPrice = ttc(WEDDING.packages[0].ht);
+// Libellés pour le script du simulateur
+const simI18n = {
+  intl: LOCALE[lang].intl,
+  rowPackage: P.rowPackage, rowTeaser: P.rowTeaser, rowDelivery: P.rowDelivery,
+  rowTotalHt: P.rowTotalHt, rowVat: P.rowVat, rowTotal: P.rowTotal,
+  free: t.common.free, included: t.common.included, exclVat: t.common.exclVat, inclVat: t.common.inclVat,
+};
+const schema = [
+  {
+    '@type': 'Service',
+    '@id': `${new URL(self, SITE.url).href}#service`,
+    name: P.serviceName,
+    serviceType: P.serviceType,
+    description: P.serviceDesc,
+    provider: { '@id': `${SITE.url}/#business` },
+    areaServed: SITE.areaServed.map((n) => ({ '@type': 'Place', name: n })),
+    offers: packages.map((p) => ({ '@type': 'Offer', name: p.name, description: p.desc, price: ttc(p.ht), priceCurrency: 'EUR' })),
+  },
+  { '@type': 'FAQPage', mainEntity: P.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<BaseLayout title={P.title} description={fill(P.description, { price: eur(minPrice) })} breadcrumbs={crumbs} schema={schema} hideMobileActions>
+  <section class="page-hero">
+    <div class="container">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow">{P.eyebrow}</p>
+      <h1>{P.h1}</h1>
+      <p class="lead">{P.lead}</p>
+      <ul class="perks">
+        {W.included.map((i) => <li><Icon name="gift" size={18} /> {i}</li>)}
+        <li><Icon name="pin" size={18} /> {P.area}</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" aria-labelledby="sim-title">
+    <div class="container">
+      <h2 id="sim-title" class="sim-title">{P.simTitle}</h2>
+
+      <div class="sim" data-sim data-i18n={JSON.stringify(simI18n)}>
+        <form class="sim-form" data-form data-endpoint={SITE.formEndpoint || undefined} data-mailto={SITE.email} data-subject={P.mailSubject} data-thanks={href(lang, 'thanks')} data-summary="#sim-recap" method="post" action={SITE.formEndpoint || `mailto:${SITE.email}`}>
+          {SITE.formAccessKey && <input type="hidden" name="access_key" value={SITE.formAccessKey} />}
+          <input type="hidden" name="langue" value={lang} />
+          <fieldset>
+            <legend><span>1</span> {P.step1}</legend>
+            <div class="opts opts--pkg">
+              {packages.map((p, i) => (
+                <label class="opt">
+                  <input type="radio" name="forfait" value={p.id} data-label={i === 0 ? P.fieldPackage : undefined} data-name={p.name} data-ht={p.ht} required />
+                  <span class="opt-body">
+                    <span class="opt-name">{p.name}</span>
+                    <span class="opt-desc">{p.desc}</span>
+                    <span class="opt-price"><strong>{eur(ttc(p.ht))}</strong> <em>{t.common.inclVat}</em></span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span>2</span> {P.step2}</legend>
+            <div class="opts">
+              {extras.map((x, i) => (
+                <label class="opt">
+                  <input type="checkbox" name="options" value={x.id} data-label={i === 0 ? P.fieldOptions : undefined} data-name={x.name} data-ht={x.ht} data-by={x.byPackage ? JSON.stringify(x.byPackage) : undefined} />
+                  <span class="opt-body">
+                    <span class="opt-name">{x.name}</span>
+                    <span class="opt-desc">{x.desc}</span>
+                    <span class="opt-price"><strong data-price>{eur(ttc(x.ht))}</strong> <em>{t.common.inclVat}</em></span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span>3</span> {P.step3}</legend>
+            <div class="opts">
+              {deliveries.map((d, i) => (
+                <label class="opt">
+                  <input type="radio" name="livraison" value={d.id} data-label={i === 0 ? P.fieldDelivery : undefined} data-name={d.name} data-ttc={d.ttc} checked={i === 0} />
+                  <span class="opt-body">
+                    <span class="opt-name">{d.name}</span>
+                    <span class="opt-desc">{d.desc}</span>
+                    <span class="opt-price"><strong>{d.ttc ? `+ ${eur(d.ttc)}` : t.common.included}</strong></span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span>4</span> {P.step4}</legend>
+            <div class="form">
+              <div class="form-row">
+                <div class="field"><label for="m-nom">{P.names} <span class="req" aria-hidden="true">*</span></label><input id="m-nom" name="nom" data-label={P.names} required autocomplete="name" /></div>
+                <div class="field"><label for="m-date">{P.date}</label><input id="m-date" name="date" type="date" data-label={P.date} /></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label for="m-email">{P.email} <span class="req" aria-hidden="true">*</span></label><input id="m-email" name="email" type="email" data-label={P.email} required autocomplete="email" /></div>
+                <div class="field"><label for="m-lieu">{P.venue}</label><input id="m-lieu" name="lieu" data-label={P.venue} /></div>
+              </div>
+              <input type="hidden" name="estimation" data-estimate />
+              <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <div><button class="btn" type="submit"><Icon name="mail" /> {P.submit}</button></div>
+              <p class="form-status" data-status role="status" hidden></p>
+            </div>
+          </fieldset>
+        </form>
+
+        <aside class="recap" aria-labelledby="recap-title">
+          <h3 id="recap-title">{P.recapTitle}</h3>
+          <div id="sim-recap" aria-live="polite">
+            <p class="muted" data-empty>{P.recapEmpty}</p>
+            <div data-lines hidden></div>
+          </div>
+          <p class="recap-note">{P.recapNote}</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" aria-labelledby="style-title">
+    <div class="container style-grid">
+      <div>
+        <p class="eyebrow">{P.styleEyebrow}</p>
+        <h2 id="style-title">{P.styleTitle}</h2>
+        <p class="lead">{P.styleText}</p>
+        <a class="link-arrow" href={href(lang, 'project', 'les-valses-de-vienne')}>{P.styleLink} <Icon name="arrow" /></a>
+      </div>
+      <VideoEmbed provider="youtube" id="uJHtExz5IzQ" title={P.videoTitle} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="mfaq">
+    <div class="narrow">
+      <h2 id="mfaq" class="center-title">{P.faqTitle}</h2>
+      <Faq items={P.faq} />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import '../scripts/forms';
+  const root = document.querySelector<HTMLElement>('[data-sim]');
+  if (root) {
+    const L = JSON.parse(root.dataset.i18n || '{}');
+    const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+    const TV = 0.2;
+    const eur = (n: number) =>
+      new Intl.NumberFormat(L.intl, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n).replace(/[\u202f\u2009]/g, '\u00a0');
+    const lines = root.querySelector<HTMLElement>('[data-lines]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const estimate = root.querySelector<HTMLInputElement>('[data-estimate]')!;
+
+    const update = () => {
+      const pkg = root.querySelector<HTMLInputElement>('input[name="forfait"]:checked');
+      const opts = [...root.querySelectorAll<HTMLInputElement>('input[name="options"]')];
+      const liv = root.querySelector<HTMLInputElement>('input[name="livraison"]:checked');
+
+      // Prix des options dépendant du forfait (Option Champêtre)
+      opts.forEach((o) => {
+        if (!o.dataset.by) return;
+        const by = JSON.parse(o.dataset.by);
+        const ht = pkg ? by[pkg.value] ?? Number(o.dataset.ht) : Number(o.dataset.ht);
+        o.dataset.cur = String(ht);
+        o.closest('label')!.querySelector('[data-price]')!.textContent = eur(Math.round(ht * (1 + TV)));
+      });
+
+      if (!pkg) { empty.hidden = false; lines.hidden = true; estimate.value = ''; return; }
+      const items: [string, number][] = [[fill(L.rowPackage, { name: pkg.dataset.name! }), Number(pkg.dataset.ht)]];
+      opts.filter((o) => o.checked).forEach((o) => items.push([o.dataset.name!, Number(o.dataset.cur ?? o.dataset.ht)]));
+      const ht = items.reduce((s, [, v]) => s + v, 0);
+      const tva = Math.round(ht * TV);
+      const livTtc = Number(liv?.dataset.ttc ?? 0);
+      const total = ht + tva + livTtc;
+
+      const row = (a: string, b: string, cls = '') => `<div class="rl ${cls}"><span>${a}</span><span>${b}</span></div>`;
+      lines.innerHTML =
+        items.map(([n, v]) => row(n, `${eur(v)} ${L.exclVat}`)).join('') +
+        row(L.rowTeaser, L.free, 'free') +
+        row(fill(L.rowDelivery, { name: liv?.dataset.name ?? '' }), livTtc ? `+ ${eur(livTtc)} ${L.inclVat}` : L.included, livTtc ? '' : 'free') +
+        '<hr>' +
+        row(L.rowTotalHt, eur(ht)) +
+        row(L.rowVat, `+ ${eur(tva)}`) +
+        '<hr>' +
+        `<div class="total"><span>${L.rowTotal}</span><strong>${eur(total)}</strong></div>`;
+      empty.hidden = true; lines.hidden = false;
+      estimate.value = `${eur(total)} ${L.inclVat}`;
+    };
+    root.addEventListener('change', update);
+    update();
+  }
+</script>
+
+<style>
+  .perks { display: flex; flex-wrap: wrap; gap: 10px 28px; list-style: none; padding: 0; margin-top: 28px; color: var(--muted); }
+  .perks li { display: flex; align-items: center; gap: 8px; }
+  .perks svg { color: var(--accent); }
+  .sim-title { margin-bottom: 32px; }
+  .sim { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(20px, 3vw, 36px); align-items: start; }
+  @media (max-width: 960px) { .sim { grid-template-columns: 1fr; } .recap { order: 2; } }
+  .sim-form { display: grid; gap: 32px; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  legend { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; margin-bottom: 16px; padding: 0; }
+  legend span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--btn-bg); color: var(--btn-fg); font-size: 0.85rem; }
+  .opts { display: flex; flex-wrap: wrap; gap: 12px;  }
+  .opts > * { flex: 1 1 230px; min-width: 0; }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .opt-body {
+    display: grid; gap: 4px; height: 100%; padding: 18px 20px; border-radius: var(--radius); border: 1px solid var(--line-strong);
+    background: var(--surface); cursor: pointer; transition: border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+  }
+  .opt-body:hover { border-color: var(--accent); }
+  .opt input:checked + .opt-body { border-color: var(--accent); background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--accent); }
+  .opt input:focus-visible + .opt-body { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .opt-name { font-weight: 700; }
+  .opt-desc { color: var(--muted); font-size: 0.88rem; }
+  .opt-price { margin-top: 8px; font-size: 0.9rem; }
+  .opt-price strong { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; }
+  .opt-price em { font-style: normal; font-size: 0.75rem; color: var(--muted); }
+  .recap { position: sticky; top: calc(var(--header-h) + 24px); padding: 28px; border-radius: var(--radius-lg); background: var(--surface); border: 1px solid var(--accent); box-shadow: var(--shadow); }
+  .recap h3 { margin-bottom: 16px; }
+  .recap :global(.rl) { display: flex; justify-content: space-between; gap: 16px; font-size: 0.9rem; color: var(--muted); padding-block: 5px; }
+  .recap :global(.rl span:last-child) { white-space: nowrap; color: var(--text); }
+  .recap :global(.rl.free span:last-child) { color: var(--success); }
+  .recap :global(hr) { border: 0; border-top: 1px solid var(--line); margin-block: 10px; }
+  .recap :global(.total) { display: flex; justify-content: space-between; align-items: baseline; }
+  .recap :global(.total strong) { font-family: var(--font-serif); font-size: 2.2rem; font-weight: 500; }
+  .recap-note { margin-top: 16px; font-size: 0.8rem; color: var(--faint); }
+  .style-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 5vw, 64px); align-items: center; }
+  .style-grid h2 { margin-bottom: 18px; }
+  .style-grid .lead { margin-bottom: 20px; }
+  @media (max-width: 860px) { .style-grid { grid-template-columns: 1fr; } }
+  .center-title { text-align: center; margin-bottom: 28px; }
+</style>

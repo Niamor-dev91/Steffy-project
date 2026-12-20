@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Effets — cinéma & lumière. Uniquement transform / opacity (GPU), aucune librairie.
+   Tout le mouvement est désactivé si l'utilisateur préfère réduire les animations.
+   ========================================================================== */
+
+/* ---------- Grain argentique très subtil ---------- */
+body::before {
+  content: ''; position: fixed; inset: -50%; z-index: 90; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.045;
+}
+:root[data-theme='dark'] body::before { opacity: 0.07; }
+@media (prefers-reduced-motion: no-preference) {
+  body::before { animation: grain 1.2s steps(6) infinite; }
+  @keyframes grain {
+    0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); }
+    60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); }
+  }
+}
+
+/* ---------- Barre de progression de lecture (CSS scroll-driven, sans JS) ---------- */
+.scroll-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scroll-progress {
+      display: block; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60; pointer-events: none;
+      background: linear-gradient(90deg, var(--accent-2), var(--gold-bright));
+      transform-origin: 0 50%; transform: scaleX(0);
+      animation: progress linear both; animation-timeline: scroll(root);
+    }
+    @keyframes progress { to { transform: scaleX(1); } }
+  }
+}
+
+/* ---------- Halo sous le pointeur sur les cartes ---------- */
+.card, .pick, .process li { position: relative; }
+:is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li)::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--tint-strong), transparent 45%);
+  opacity: 0; transition: opacity 0.35s ease;
+}
+:is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li):hover::before { opacity: 1; }
+.project-card::before { z-index: 1; }
+
+/* ---------- Boutons : reflet lumineux au survol ---------- */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .btn:hover::after { transform: translateX(120%); transition: transform 0.75s var(--ease); }
+}
+
+/* ---------- Bouton lecture : onde qui pulse ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .video-facade .play::after {
+    content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--play-bg);
+    animation: pulse 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  }
+  @keyframes pulse { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.9); opacity: 0; } }
+}
+
+/* ---------- Apparition en cascade ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] { transition-delay: calc(var(--i, 0) * 90ms); }
+  .js [data-reveal]:not(.is-visible) { transform: translateY(28px) scale(0.985); }
+}
+
+/* ---------- En-têtes de page : entrée douce ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .page-hero .container > *, .page-hero .narrow > * { animation: fade-up 0.8s var(--ease) both; }
+  .page-hero :is(.container, .narrow) > :nth-child(2) { animation-delay: 0.06s; }
+  .page-hero :is(.container, .narrow) > :nth-child(3) { animation-delay: 0.12s; }
+  .page-hero :is(.container, .narrow) > :nth-child(4) { animation-delay: 0.18s; }
+  .page-hero :is(.container, .narrow) > :nth-child(n + 5) { animation-delay: 0.24s; }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(18px); } }
+  .page-hero::before { animation: drift 16s ease-in-out infinite alternate; }
+}
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-6%, 4%) scale(1.08); }
+  100% { transform: translate(4%, -3%) scale(0.96); }
+}
+
+/* ---------- Titres soulignés au survol des liens fléchés ---------- */
+.link-arrow { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.35s var(--ease); padding-bottom: 2px; }
+.link-arrow:hover { background-size: 100% 1px; }
+
+/* ==========================================================================
+   Cartes — animations au survol et à l'apparition
+   ========================================================================== */
+@property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+/* Liseré lumineux qui tourne autour de la carte survolée */
+:is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li)::after {
+  content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--angle), transparent 0deg, var(--accent-2) 50deg, var(--gold-bright) 100deg, transparent 160deg 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: 0; transition: opacity 0.4s ease;
+}
+:is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li):is(:hover, :focus-within)::after { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li):is(:hover, :focus-within)::after { animation: spin-border 3.2s linear infinite; }
+  @keyframes spin-border { to { --angle: 360deg; } }
+
+  /* Image qui se dévoile quand la carte entre à l'écran */
+  .js .project-card[data-reveal] .thumb img { clip-path: inset(0 0 100% 0); transform: scale(1.12); }
+  .js .project-card[data-reveal].is-visible .thumb img {
+    clip-path: inset(0 0 0 0); transform: scale(1);
+    transition: clip-path 1s cubic-bezier(0.7, 0, 0.2, 1) calc(var(--i, 0) * 90ms + 120ms), transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 90ms + 120ms);
+  }
+}
+
+/* Inclinaison 3D qui suit le pointeur (souris uniquement) */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li) {
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.4s ease, border-color 0.3s ease, background-color 0.3s ease;
+    transform-style: preserve-3d;
+  }
+  :is(.card, .project-card, .challenge, .branch, .offer, .pick, .process li):hover {
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-6px) !important;
+    transition-duration: 0.18s, 0.4s, 0.3s, 0.3s;
+    box-shadow: 0 30px 60px -28px rgba(30, 15, 60, 0.45), 0 0 0 1px var(--line-strong);
+  }
+  .project-card:hover .thumb img { transform: scale(1.08) translate(var(--tx, 0px), var(--ty, 0px)); transition-duration: 0.25s; }
+}
+
+/* Cartes de formulaire : stables (pas d'inclinaison, de halo ni de liseré) */
+.card--static, .card--static:hover { transform: none !important; box-shadow: none; }
+.card--static::before, .card--static::after { display: none; }

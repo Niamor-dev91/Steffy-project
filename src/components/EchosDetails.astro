@@ -1,0 +1,89 @@
+---
+// Contenu spécifique à l'installation « Echos » (projet spécial).
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import vue from '../assets/expo/Exposition-art-bain-douches-scaled.jpg';
+import dalle from '../assets/expo/Dalle-tactile-sous-tapis.jpg';
+import touch from '../assets/expo/Touch-designer-interactivite-Art.jpg';
+import tuto from '../assets/expo/tutoriel-technique-dalle-tactile.jpeg';
+import { useI18n } from '../i18n';
+const { t } = useI18n(Astro);
+const E = t.echos;
+const imgs = [vue, dalle, touch, tuto];
+---
+<section class="section section--alt echos" aria-labelledby="echos-demo">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">{E.demoEyebrow}</p>
+      <h2 id="echos-demo">{E.demoTitle}</h2>
+      <p>{E.demoText}</p>
+    </div>
+    <div class="grid grid-2">
+      <figure>
+        <video controls preload="none" playsinline width="1280" height="720">
+          <source src="/media/Exposition-demo-video.mp4" type="video/mp4" />
+          <a href="/media/Exposition-demo-video.mp4">{E.video1Dl}</a>
+        </video>
+        <figcaption>{E.video1}</figcaption>
+      </figure>
+      <figure>
+        <video controls preload="none" playsinline width="1280" height="720">
+          <source src="/media/Exposition-art-start-stop.mp4" type="video/mp4" />
+          <a href="/media/Exposition-art-start-stop.mp4">{E.video2Dl}</a>
+        </video>
+        <figcaption>{E.video2}</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section echos" aria-labelledby="echos-dispo">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">{E.installEyebrow}</p>
+      <h2 id="echos-dispo">{E.installTitle}</h2>
+      <p>{E.installText}</p>
+    </div>
+    <ol class="dispo grid grid-3">
+      {E.steps.map((s, i) => <li class="card"><span class="n">{i + 1}</span><h3>{s.title}</h3><p>{s.text}</p></li>)}
+    </ol>
+    <p class="lead xp">{E.experience}</p>
+
+    <div class="gallery">
+      {imgs.map((img, i) => (
+        <figure class:list={[{ wide: i === 0 }]}>
+          <Image src={img} alt={E.gallery[i].alt} widths={i === 0 ? [600, 1000, 1400] : [400, 700]} sizes={i === 0 ? '(min-width: 1200px) 1140px, 100vw' : '(min-width: 900px) 370px, 100vw'} />
+          <figcaption>{E.gallery[i].caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <div class="grid grid-2 tech">
+      <div class="card">
+        <span class="icon-badge"><Icon name="camera" /></span>
+        <h3>{E.videoTitle}</h3>
+        <ul>{E.videoItems.map((x) => <li>{x}</li>)}</ul>
+      </div>
+      <div class="card">
+        <span class="icon-badge"><Icon name="zap" /></span>
+        <h3>{E.devTitle}</h3>
+        <ul>{E.devItems.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .echos video { width: 100%; border-radius: var(--radius); background: #000; aspect-ratio: 16 / 9; }
+  figure { margin: 0; }
+  figcaption { font-size: 0.85rem; color: var(--faint); margin-top: 10px; }
+  .dispo { list-style: none; padding: 0; }
+  .dispo .n { font-family: var(--font-serif); font-size: 2.4rem; color: var(--accent); line-height: 1; display: block; margin-bottom: 14px; }
+  .xp { margin-block: 40px; max-width: 70ch; }
+  .gallery { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); margin-bottom: 40px; }
+  .gallery .wide { grid-column: 1 / -1; }
+  .gallery img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); aspect-ratio: 4 / 3; }
+  .gallery .wide img { aspect-ratio: 16 / 7; }
+  @media (max-width: 760px) { .gallery { grid-template-columns: 1fr; } }
+  .tech ul { color: var(--muted); padding-left: 1.1em; display: grid; gap: 6px; margin-top: 10px; }
+</style>
