@@ -3,6 +3,7 @@
   "short_name": "Aixtudio",
   "lang": "fr",
   "start_url": "/Steffy-project/",
+  "scope": "/Steffy-project/",
   "display": "standalone",
   "background_color": "#faf7f2",
   "theme_color": "#faf7f2",

@@ -1,6 +1,6 @@
+// Informations centrales de l'entreprise — source unique utilisée partout (pages, footer, JSON-LD).
 import { baseUrl } from '../lib/url';
 
-// Informations centrales de l'entreprise — source unique utilisée partout (pages, footer, JSON-LD).
 const url = new URL(baseUrl, import.meta.env.SITE).href.replace(/\/$/, '');
 
 export const SITE = {
@@ -37,13 +37,5 @@ export const SITE = {
     siren: '429 116 965',
     vat: 'FR81 429 116 965',
   },
-  /**
-   * Point d'envoi des formulaires (contact, rendez-vous, devis mariage).
-   * Laisser vide = repli automatique sur un e-mail pré-rempli (mailto).
-   * Exemple : 'https://formspree.io/f/xxxxxxx' ou 'https://api.web3forms.com/submit'.
-   */
-  formEndpoint: '',
-  /** Clé d'accès éventuelle (Web3Forms), envoyée en champ caché "access_key". */
-  formAccessKey: '',
 } as const;
 

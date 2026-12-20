@@ -1,8 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /Steffy-project/merci/
-Disallow: /Steffy-project/en/thank-you/
-Disallow: /Steffy-project/es/gracias/
-Disallow: /Steffy-project/sw/asante/
 
 Sitemap: https://niamor-dev91.github.io/Steffy-project/sitemap-index.xml

@@ -1,15 +1,13 @@
-// Table de toutes les pages du site, dans toutes les langues disponibles.
 import { SLUGS, href, type Lang, type RouteKey, type StaticKey } from './config';
 import { AVAILABLE } from './index';
 import { PROJECTS, CATEGORY_KEYS } from '../data/projects';
-import { CITIES } from '../data/cities';
 import { baseUrl } from '../lib/url';
 
 export type Route = {
   lang: Lang;
   key: RouteKey;
   param?: string;
-  slug: string | undefined; // paramètre [...slug] d'Astro
+  slug: string | undefined;
   alternates: Record<Lang, string>;
 };
 
@@ -24,7 +22,6 @@ export function getRoutes(): Route[] {
     ...STATIC_KEYS.map((key) => ({ key })),
     ...PROJECTS.map((p) => ({ key: 'project' as const, param: p.slug })),
     ...CATEGORY_KEYS.map((c) => ({ key: 'category' as const, param: c })),
-    ...CITIES.map((c) => ({ key: 'city' as const, param: c.slug })),
   ];
   return AVAILABLE.flatMap((lang) =>
     defs.map((d) => {
