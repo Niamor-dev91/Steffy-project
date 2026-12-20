@@ -6,11 +6,10 @@ import VideoEmbed from '../components/VideoEmbed.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Icon from '../components/Icon.astro';
 import EchosDetails from '../components/EchosDetails.astro';
-import CtaBand from '../components/CtaBand.astro';
 import { projectsFor } from '../data/projects';
 import { SITE } from '../data/site';
 import { truncate } from '../lib/text';
-import { useI18n, href, fill, longDate, LOCALE } from '../i18n';
+import { useI18n, href, longDate, LOCALE } from '../i18n';
 
 interface Props { slug: string }
 const { lang, t } = useI18n(Astro);
@@ -33,7 +32,6 @@ const crumbs = [
   { name: cat.label, href: href(lang, 'category', p.category) },
   { name: p.title, href: self },
 ];
-const contact = href(lang, 'contact');
 
 const thumb = await getImage({ src: p.image, width: 1200, format: 'jpeg', quality: 82 });
 const thumbUrl = new URL(thumb.src, SITE.url).href;
@@ -116,7 +114,6 @@ if (p.video) {
         <ul class="chip-list">
           {p.roles.map((r) => <li class="chip"><Icon name="check" size={14} /> {r}</li>)}
         </ul>
-        <a class="btn" href={`${contact}?sujet=${encodeURIComponent(fill(P.similarSubject, { title: p.title }))}`}>{P.similar}</a>
       </aside>
     </div>
 
@@ -127,8 +124,6 @@ if (p.video) {
       {next ? <a href={href(lang, 'project', next.slug)} rel="next" class="next"><span>{P.next} <Icon name="arrow" size={16} /></span><strong>{next.title}</strong></a> : <span />}
     </nav>
   </article>
-
-  <CtaBand title={P.ctaTitle} text={P.ctaText} subject={fill(P.ctaSubject, { title: p.title })} />
 
   <section class="section section--alt" aria-labelledby="related-title">
     <div class="container">

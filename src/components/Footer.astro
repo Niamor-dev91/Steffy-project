@@ -4,34 +4,21 @@ import Icon from './Icon.astro';
 import logo from '../assets/brand/logo-transparent.png';
 import { SITE } from '../data/site';
 import { CATEGORY_KEYS } from '../data/projects';
-import { CITIES } from '../data/cities';
 import { GOOGLE } from '../data/reviews';
 import { useI18n, href, decimal } from '../i18n';
+import { showcase } from '../i18n/showcase';
 const { lang, t } = useI18n(Astro);
+const C = showcase(lang);
 const year = new Date().getFullYear();
 const nt = t.common.newTab;
-// Masqué si la page a déjà son propre appel à l'action ou un formulaire
-// Pages qui ont déjà un bandeau d'appel à l'action (CtaBand) ou un formulaire
-const PAGES_WITH_CTA = ['services', 'about', 'project', 'city', 'contact', 'booking', 'wedding', 'thanks'];
-const showCta = !PAGES_WITH_CTA.includes(Astro.locals.routeKey);
+const serviceLinks = t.pages.services.items.map((s) => ({ href: href(lang, 'services', undefined, s.id), label: s.short }));
 ---
-<footer class:list={['site-footer theme-dark', { 'no-cta': !showCta }]}>
+<footer class="site-footer theme-dark">
   <div class="container">
-    {showCta && <div class="footer-cta" data-reveal>
-      <div>
-        <p class="eyebrow">{t.footer.ctaEyebrow}</p>
-        <p class="footer-cta-title">{t.footer.ctaTitle}</p>
-      </div>
-      <div class="btn-row">
-        <a class="btn" href={href(lang, 'booking')}><Icon name="calendar" /> {t.footer.ctaBook}</a>
-        <a class="btn btn--ghost" href={href(lang, 'contact')}>{t.footer.ctaQuote}</a>
-      </div>
-    </div>}
-
     <div class="footer-grid">
       <div class="footer-brand">
         <Image src={logo} alt={t.footer.logoAlt} width={160} loading="lazy" />
-        <p>{t.footer.blurb}</p>
+        <p>{C.footerBlurb}</p>
         <ul class="socials" aria-label={t.footer.socialAria}>
           <li><a href={SITE.social.instagram} rel="me noopener" target="_blank" aria-label={`Instagram ${nt}`}><Icon name="instagram" size={20} /></a></li>
           <li><a href={SITE.social.linkedin} rel="me noopener" target="_blank" aria-label={`LinkedIn ${nt}`}><Icon name="linkedin" size={20} /></a></li>
@@ -43,12 +30,7 @@ const showCta = !PAGES_WITH_CTA.includes(Astro.locals.routeKey);
       <nav aria-label={t.footer.services}>
         <p class="footer-title">{t.footer.services}</p>
         <ul>
-          <li><a href={href(lang, 'services')}>{t.footer.linkEditing}</a></li>
-          <li><a href={href(lang, 'services', undefined, 'captation')}>{t.footer.linkFilming}</a></li>
-          <li><a href={href(lang, 'wedding')}>{t.footer.linkWedding}</a></li>
-          <li><a href={href(lang, 'pricing')}>{t.footer.linkPricing}</a></li>
-          <li><a href={href(lang, 'booking')}>{t.footer.linkBooking}</a></li>
-          {CITIES.map((c) => <li><a href={href(lang, 'city', c.slug)}>{t.cities[c.slug].h1}</a></li>)}
+          {serviceLinks.map((s) => <li><a href={s.href}>{s.label}</a></li>)}
         </ul>
       </nav>
 
@@ -77,6 +59,7 @@ const showCta = !PAGES_WITH_CTA.includes(Astro.locals.routeKey);
       <p>© {year} {SITE.name} — {SITE.owner.name}</p>
       <ul>
         <li><a href={href(lang, 'about')}>{t.footer.about}</a></li>
+        <li><a href={href(lang, 'contact')}>{t.footer.contact}</a></li>
         <li><a href={href(lang, 'legal')}>{t.footer.legal}</a></li>
         <li><a href={href(lang, 'privacy')}>{t.footer.privacy}</a></li>
       </ul>
@@ -86,14 +69,6 @@ const showCta = !PAGES_WITH_CTA.includes(Astro.locals.routeKey);
 
 <style>
   .site-footer { border-top: 1px solid var(--line); background: var(--bg-2); padding-top: clamp(48px, 7vw, 88px); font-size: 0.95rem; }
-  .footer-cta {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
-    padding: clamp(28px, 4vw, 48px); border-radius: var(--radius-lg);
-    background: radial-gradient(120% 140% at 0% 0%, rgba(169, 138, 224, 0.28), transparent 60%), radial-gradient(80% 120% at 100% 100%, rgba(239, 203, 138, 0.12), transparent 60%), var(--surface);
-    border: 1px solid var(--line-strong); margin-bottom: clamp(48px, 7vw, 80px);
-  }
-  .footer-cta-title { font-family: var(--font-serif); font-size: var(--step-2); line-height: 1.2; max-width: 22ch; }
-  .no-cta { padding-top: clamp(40px, 6vw, 64px); }
   .footer-grid { display: grid; gap: 40px; grid-template-columns: 1.4fr repeat(3, 1fr); }
   @media (max-width: 900px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 540px) { .footer-grid { grid-template-columns: 1fr; } }

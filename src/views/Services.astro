@@ -3,21 +3,25 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Icon from '../components/Icon.astro';
 import ProjectCard from '../components/ProjectCard.astro';
-import CtaBand from '../components/CtaBand.astro';
-import Guarantees from '../components/Guarantees.astro';
 import GoogleReviews from '../components/GoogleReviews.astro';
 import { projectFor } from '../data/projects';
 import { SITE } from '../data/site';
 import { useI18n, href } from '../i18n';
+import { showcase } from '../i18n/showcase';
 
 const { lang, t } = useI18n(Astro);
+const C = showcase(lang).services;
 const P = t.pages.services;
 const self = href(lang, 'services');
 const crumbs = [{ name: P.crumb, href: self }];
 const ICONS: Record<string, string> = { montage: 'scissors', captation: 'camera', etalonnage: 'palette', motion: 'layers', reseaux: 'activity' };
 const EXAMPLES: Record<string, string> = { montage: 'nous-sommes-des-heros', captation: 'dfea-couture', etalonnage: 'le-voisin', motion: 'animation-festival-mcm', reseaux: 'construire-une-ecole-en-tanzanie' };
-const services = P.items.map((s) => ({ ...s, icon: ICONS[s.id], project: EXAMPLES[s.id] }));
-const contact = href(lang, 'contact');
+const services = P.items.map((s) => ({
+  ...s,
+  ...(s.id === 'reseaux' ? C.social : {}),
+  icon: ICONS[s.id],
+  project: EXAMPLES[s.id],
+}));
 const schema = services.map((s) => ({
   '@type': 'Service',
   '@id': `${new URL(self, SITE.url).href}#${s.id}`,
@@ -28,16 +32,15 @@ const schema = services.map((s) => ({
   url: `${new URL(self, SITE.url).href}#${s.id}`,
 }));
 ---
-<BaseLayout title={P.title} description={P.description} breadcrumbs={crumbs} schema={schema}>
+<BaseLayout title={P.title} description={C.description} breadcrumbs={crumbs} schema={schema}>
   <section class="page-hero">
     <div class="container">
       <Breadcrumbs items={crumbs} />
       <p class="eyebrow">{P.eyebrow}</p>
       <h1>{P.h1}</h1>
-      <p class="lead">{P.lead}</p>
+      <p class="lead">{C.lead}</p>
       <nav class="toc" aria-label={P.tocAria}>
         {services.map((s) => <a href={`#${s.id}`}><Icon name={s.icon} size={16} /> {s.short}</a>)}
-        <a href={href(lang, 'wedding')}><Icon name="rings" size={16} /> {P.weddingChip}</a>
       </nav>
     </div>
   </section>
@@ -54,10 +57,6 @@ const schema = services.map((s) => ({
             <ul class="pts">
               {s.points.map((pt) => <li><Icon name="check" size={18} /> {pt}</li>)}
             </ul>
-            <div class="btn-row">
-              <a class="btn" href={`${contact}?sujet=${encodeURIComponent(s.title)}`}>{P.quote}</a>
-              <a class="btn btn--ghost" href={href(lang, 'pricing')}>{P.seePricing}</a>
-            </div>
           </div>
           {p && <div class="svc-example"><p class="ex-label">{P.example}</p><ProjectCard project={p} /></div>}
         </div>
@@ -65,13 +64,9 @@ const schema = services.map((s) => ({
     );
   })}
 
-  <section class="section" aria-label={t.pages.home.guaranteesAria}>
-    <div class="container"><Guarantees /></div>
-  </section>
-  <section class="section section--alt" aria-label={t.pages.pricing.reviewsAria}>
+  <section class="section section--alt" aria-label={t.reviews.title}>
     <div class="container"><GoogleReviews /></div>
   </section>
-  <CtaBand />
 </BaseLayout>
 
 <style>
@@ -83,7 +78,7 @@ const schema = services.map((s) => ({
   @media (max-width: 860px) { .svc-grid { grid-template-columns: 1fr; } }
   .svc h2 { margin-bottom: 18px; }
   .svc .muted + .muted { margin-top: 12px; }
-  .pts { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; margin-block: 24px 28px;  }
+  .pts { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; margin-block: 24px 28px; }
   .pts > * { flex: 1 1 240px; min-width: 0; }
   .pts li { display: flex; gap: 10px; }
   .pts svg { flex: none; color: var(--accent); margin-top: 3px; }
